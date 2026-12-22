@@ -53,3 +53,16 @@ A practical 25-lesson course implementing linear algebra, statistics, regression
 - [23 | 4.1 — القبليات المترافقة: نموذج Beta-Binomial](23-4.1-conjugate-priors-beta-binomial/README.md)
 - [24 | 4.2 — طرق MCMC: ميتروبوليس-هاستينغز وعيّنة غيبس](24-4.2-mcmc-metropolis-hastings-and-gibbs-sampling/README.md)
 - [25 | 4.3 — الانحدار البايزي المتقدم واختيار النموذج](25-4.3-advanced-bayesian-regression-gibbs-posterior-predictive-checks-waic/README.md)
+
+## تنسيق معاينة Markdown في VS Code
+
+الملف `markdown-preview.css` يحافظ على اتجاه الشرح العربي إلى اليمين، وكتل R والمخرجات إلى اليسار. لتفعيله، أضف إعدادات المعاينة التالية إلى إعدادات مساحة العمل المحلية (`.vscode/settings.json`):
+
+~~~json
+{
+  "markdown.styles": ["markdown-preview.css"],
+  "workbench.editorAssociations": {"*.md": "vscode.markdown.preview.editor"}
+}
+~~~
+
+إذا لم يستطع VS Code تحميل المسار النسبي، استخدم المسار المطلق لملف CSS على جهازك. لا يتطلب ذلك تعديل ملفات الدروس، ولا تغيير إعدادات محرر R. وتظل ملفات Markdown قابلة للقراءة على GitHub دون CSS محلي.
