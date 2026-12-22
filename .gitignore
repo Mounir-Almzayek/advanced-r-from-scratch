@@ -1,0 +1,13 @@
+# Generated results
+/results/
+Rplots.pdf
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.Rprofile
+.Renviron
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
