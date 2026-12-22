@@ -4,7 +4,7 @@ p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, summary, details { direction:
 pre, pre > code, pre code *, .hljs, .hljs * { direction: ltr !important; text-align: left !important; unicode-bidi: isolate; }
 pre { display: block; white-space: pre; overflow-x: auto; }
 pre > code { display: block; width: auto; white-space: inherit; }
-code:not(pre code) { direction: ltr; unicode-bidi: isolate; }
+code:not(pre code) { direction: ltr !important; text-align: left; unicode-bidi: isolate; display: inline-block; max-width: 100%; }
 .katex, .katex-display { direction: ltr; unicode-bidi: isolate; }
 .katex-display { text-align: center !important; }
 img { max-width: 100%; height: auto; }
