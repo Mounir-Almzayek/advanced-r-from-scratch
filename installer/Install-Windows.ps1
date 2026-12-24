@@ -47,7 +47,11 @@ function Install-UsingWinget([string]$Id) {
     $installArgs = @('install','--id',$Id,'--exact','--source','winget','--accept-source-agreements','--accept-package-agreements')
     # Posit installer may require choosing current-user or all-users mode.
     # Do not force a silent mode that can fail on newer releases.
-    if ($Id -eq 'Posit.RStudio') { $installArgs += '--interactive' }
+    if ($Id -eq 'Posit.RStudio') {
+        if ($env:R_SETUP_CI -eq '1') {
+            $installArgs += @('--silent','--override','/allusers /S')
+        } else { $installArgs += '--interactive' }
+    }
     Run $winget $installArgs
     Refresh-Path
 }
