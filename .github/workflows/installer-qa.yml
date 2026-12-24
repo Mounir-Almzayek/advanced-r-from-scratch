@@ -1,0 +1,59 @@
+name: Installer QA
+on:
+  push:
+    branches: [qa/installer-cross-platform]
+permissions:
+  contents: read
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      R_SETUP_CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run Unix installer and all course exercises
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/Desktop"
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb
+            export DISPLAY=:99
+            Xvfb :99 -screen 0 1280x900x24 >/tmp/xvfb.log 2>&1 &
+            bash installer/Install-Linux.sh
+          else
+            sw_vers
+            uname -m
+            bash installer/Install-macOS.command
+          fi
+          cd "$HOME/Desktop/advanced-r-from-scratch"
+          test -f Advanced-R.Rproj
+          Rscript --vanilla run_all.R
+          Rscript --vanilla -e 'r <- read.csv("results/verification.csv"); stopifnot(nrow(r)==25, all(r$result=="PASS"))'
+      - name: Run Windows installer and all course exercises
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $desktop = Join-Path $env:USERPROFILE Desktop
+          New-Item -ItemType Directory -Path $desktop -Force | Out-Null
+          & ./installer/Install-Windows.ps1 -NoLaunch -DesktopPath $desktop
+          if ($LASTEXITCODE -ne 0) { throw 'Installer failed' }
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ';' + $env:Path
+          Set-Location (Join-Path $desktop 'advanced-r-from-scratch')
+          if (!(Test-Path Advanced-R.Rproj)) {throw 'Rproject missing'}
+          $r = (Get-Command Rscript.exe -ErrorAction Stop).Source
+          & $r --vanilla run_all.R
+          if ($LASTEXITCODE -ne 0) {throw 'Course failed'}
+          $report = Import-Csv results/verification.csv
+          if ($report.Count -ne 25 -or @($report | Where-Object result -ne PASS).Count -gt 0) {throw 'Some lessons failed or warned'}
