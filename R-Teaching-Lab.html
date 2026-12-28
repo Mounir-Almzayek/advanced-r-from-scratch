@@ -58,6 +58,25 @@ header .tools{gap:9px}
 #opening{margin-bottom:12px}
 #opening p{line-height:1.65}
 @media(max-width:600px){header .tools{gap:7px}.menuList{min-width:175px}.ctrl{font-size:13px}#controls .ctrl{grid-template-columns:minmax(0,1fr) auto}#controls .ctrl label{grid-column:1/3}#controls .ctrl input{grid-column:1/2}#controls .ctrl select{grid-column:1/3}#controls .ctrl output{grid-column:2/3}}
+
+.scene-note{display:block;margin-top:6px;font-size:12px;color:#65748a}
+.boardSelected{font-size:13px;color:#315d9c;font-weight:700;line-height:1.7;overflow-wrap:anywhere}
+.boardFigure{max-width:100%;border:1px solid #d4e0ee;margin:.5em 0;background:#fbfdff;border-radius:10px}
+.boardFigure svg{width:100%;height:auto;display:block;max-height:235px}
+.boardGrid article .boardResult{background:#edf4fa;color:#102a44;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:13px;min-height:0;max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border-radius:8px;margin:8px 0}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:155px}
+#which{font-size:13px;line-height:1.6}
+@media(max-width:600px){.boardFigure svg{max-height:190px}.boardGrid article .boardResult{max-height:130px}}
+
+.boardFigure{direction:ltr}
+.boardFigure svg{direction:ltr;max-height:195px}
+.boardGrid{align-items:start!important}
+.boardGrid article h2{font-size:24px!important;margin:4px 0 8px}
+.boardGrid article p{font-size:17px!important;line-height:1.65!important;margin:6px 0 12px}
+.boardGrid article small{font-size:12px;line-height:1.5}
+.boardGrid article .boardResult{background:#edf4fa!important;color:#102a44!important}
+.boardGrid>div>pre{margin-top:8px}
+@media(max-width:600px){.boardGrid article h2{font-size:20px!important}.boardGrid article p{font-size:15px!important}.boardFigure svg{max-height:180px}}
 </style><!--Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -155,7 +174,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <body><header><div class="wrap"><div class="tools"><div class="logo">R</div><strong class="brand">مختبر البرمجة</strong><span id="breadcrumb"></span></div><div class="tools"><button onclick="indexList()">الفهرس</button><details id="toolsMenu" class="toolsMenu"><summary aria-label="أدوات المعلم">⋯</summary><div class="menuList"><button onclick="closeTools();lessonFlow()">مسار الدرس</button><button onclick="closeTools();sceneChallenge()">سؤال الطالب</button><button id="pin" onclick="closeTools();pinValue()">ثبّت للمقارنة</button><button onclick="closeTools();reset()">إعادة التجربة</button><button onclick="closeTools();sourceView()">الكود والملف الكامل</button><button onclick="closeTools();full()">ملء الشاشة</button><button onclick="closeTools();guide()">دليل العرض</button><span hidden><button id="copyBtn" onclick="copyVisible()">نسخ المقطع</button><button id="exampleTab" onclick="tab(false)">المقطع الأصلي</button><button id="originalTab" onclick="tab(true)">الملف الأصلي</button><button id="stepBtn" onclick="stepCode()">السطر التالي</button></span></div></details></div></div></header>
 <div class="meter"><div id="progress"></div></div>
 <div class="wrap"><div id="opening"><div class="row"><h1 id="titleText"></h1><span id="lessonLabel"></span></div><p id="introText"></p></div>
-<main><section aria-label="التجربة"><div class="row"><strong id="chart"></strong></div><div id="draw"></div><div id="legend"></div><div id="controls"></div><div id="caption"></div></section>
+<main><section aria-label="التجربة"><div class="row"><strong id="chart"></strong></div><div id="controls"></div><div id="draw"></div><div id="legend"></div><div id="caption"></div></section>
 <aside aria-label="برمجة التابع"><div class="row" id="codeHead"><strong>الكود الأصلي</strong></div>
 <div class="code"><div class="row codeTop"><span id="fileName"></span></div><div id="editor" dir="ltr"></div><div id="console"><span id="which"></span><pre id="result"></pre></div></div>
 <div id="explain"></div><div class="row" id="codeTools"><button class="action" id="boardBtn" onclick="board()">شرح الكود خطوة بخطوة</button><span id="message" role="status"></span></div></aside></main>
@@ -321,21 +340,37 @@ function play(){if(timer){stopPlay();return}let l=L[i];if(!l.label){plot();retur
 function reset(){stopPlay();stepAt=-1;v=L[i].v;if($('sl'))$('sl').value=v;plot()}
 function display(l,x){if(l.label==='المعامل'&&l.max===3)return 'β'+x;if(l.label==='مراحل الإسقاط')return ['المرصود','الإسقاط','الباقي'][x];if(l.label==='نوع الملخّص')return ['المتوسط','المنوال','الفاصل'][x];if(l.label==='المعيار')return ['1','∞','F','2'][x];if(l.label==='متوسط · انحراف · أقصى قيمة')return ['المتوسط','الانحراف','القيمة القصوى'][x];if(l.label==='ملاءمة · عقوبة · WAIC')return ['الملاءمة','العقوبة','WAIC'][x];if(l.label==='مستوى الثقة')return [90,95,99][x]+'%';if(l.label==='قوّة القبلي')return 'V₀ = '+vs[x]+' I';if(l.label==='نوع الرسم')return x?'الانتشار':'البواقي';if(l.max===1&&l.step===1)return x?'نعم':'لا';return x}
 let boardIndex=0,stages=[],boardSource=null;
+
 function board(){
  stopPlay();boardIndex=0;let [k,n]=selectedSource(),[from,end]=fullSourceRange(k,n);
- boardSource={k,n,from,end};stages=sourceSteps(k,from,end).map(t=>({n:t}));
- if(!stages.length)stages=[{n:n}];
- stages.push({n:-1});heading.textContent='شرح الكود الأصلي خطوة بخطوة';modal.classList.add('boardMode');modal.showModal();renderBoard();
+ boardSource={k,n,from,end};let candidates=sourceSteps(k,from,end),anchorText=M.src[k-1][n-1].trim(),before=candidates.filter(t=>t<n),after=candidates.filter(t=>t>n);
+ let chosen=[];
+ if(i===4){chosen=[33,45,49,52].filter(t=>t>=from&&t<=end);}
+ else {
+   let declared=before.find(t=>M.src[k-1][t-1].includes('<- function'));
+   let setup=before.filter(t=>n-t<=7&&/ <- |<-|^\s*(for|if)\s*\(/.test(M.src[k-1][t-1])).at(-1);
+   if(declared!=null&&n-declared<=12)chosen.push(declared);
+   if(setup!=null)chosen.push(setup);
+   chosen.push(n);
+   let next=after.find(t=>t-n<=4&&/\breturn\b|<-|^\s*list\(/.test(M.src[k-1][t-1]));
+   if(next!=null&&chosen.length<4)chosen.push(next);
+ }
+ chosen.push(n);
+ stages=[...new Set(chosen)].sort((a,b)=>a-b).map(t=>({n:t}));
+stages.sort((a,b)=>a.n-b.n);stages.push({n:-1});heading.textContent='شرح الكود الأصلي خطوة بخطوة';modal.classList.add('boardMode');modal.showModal();renderBoard();
 }
 function renderBoard(){
  let {k,n,from,end}=boardSource,st=stages[boardIndex],last=st.n<0,active=last?n:st.n;
- let lines=M.src[k-1],limit=last?end:active;
- let code=lines.slice(from-1,limit).map((t,j)=>lineHTML(t,j+from,j+from===active)).join('');
- if(!last&&limit<end)code+=lineHTML('  # …','',false);
- let vals=last?originalOutputs(k):traceAt(k,active);
- content.innerHTML='<div class="boardTop row"><strong>'+escapeHTML(L[i].title)+'</strong><span class="pill">'+(boardIndex+1)+' من '+stages.length+'</span></div><div class="boardGrid"><div><pre>'+code+'</pre><pre class="boardResult '+(!last&&!ORIGINAL_TRACE.snap[k+'-'+active]?'trace-empty':'')+'">'+escapeHTML(vals)+'</pre></div><article><h2>'+(last?'مخرجات الدرس الأصلية':boardIndex===0?'بداية المقطع':'السطر '+active)+'</h2><p>'+(last?'هذه مخرجات تشغيل الملف الأصلي مع متطلباته، لا نتائج المنزلق.':explainOriginal(k,active))+'</p><small>الكود مطابق للمستودع، والتتبّع للقيم الأصلية الثابتة. عند غياب تسجيل لسطر لا ننسب له نتيجة مصطنعة.</small></article></div><div class="row boardFoot"><button '+(boardIndex===0?'disabled':'')+' onclick="boardMove(-1)">→ السابق</button><button class="plain" onclick="downloadR()">تنزيل المصدر ↓</button><button class="action" onclick="boardMove(1)">'+(last?'عودة إلى الرسم':'تابع الشرح ←')+'</button></div>';
+ let lines=M.src[k-1],limit=last?Math.min(end,n+3):Math.min(end,active+2),start=Math.max(from,active-3);
+ let code=lines.slice(start-1,limit).map((t,j)=>lineHTML(t,j+start,j+start===active)).join('');
+let detail=last?'':currentLineDetail(k,active,n);
+ let preview=drawAt(v);
+ let instruction=last?SCENE_LINK[i][1]:sceneExplanation(k,active,n);
+ let headingText=last?'نقرأ نتيجة المشهد':active===n?'السطر الذي يفسّر الرسم':boardIndex===0?'نجهّز الحساب':'السطر '+active;
+content.innerHTML='<div class="boardTop row"><strong>'+escapeHTML(L[i].title)+'</strong><span class="pill">'+(boardIndex+1)+' من '+stages.length+'</span></div><div class="boardGrid"><div><pre>'+code+'</pre>'+(detail&&active!==n?'<div class="boardSelected">قيمة وسيطة لنفس الحالة</div><pre class="boardResult">'+escapeHTML(detail)+'</pre>':'')+'</div><article><h2>'+headingText+'</h2><p>'+instruction+'</p><div class="boardSelected">'+escapeHTML(sceneProvenance()+' · '+stateDisplay())+'</div><div class="boardFigure">'+preview.svg+'</div><pre class="boardResult boardCurrent">'+escapeHTML(outputFormat())+'</pre><small>'+(last?'هاي هي نتيجة المشهد المختار. الكود أعلاه هو المصدر الأصلي.':'نحافظ على نفس حالة الرسم أثناء شرح السطر. القيمة المعروضة تخص المشهد، لا كل سطر منفرداً.')+'</small></article></div><div class="row boardFoot"><button '+(boardIndex===0?'disabled':'')+' onclick="boardMove(-1)">→ السابق</button><button class="plain" onclick="downloadR()">تنزيل المصدر ↓</button><button class="action" onclick="boardMove(1)">'+(last?'عودة إلى الرسم':'تابع الشرح ←')+'</button></div>';
  modal.scrollTop=0;let box=content.querySelector('pre');box.scrollTop=box.scrollHeight;content.querySelector('.boardFoot .action').focus({preventScroll:true});
 }
+
 function boardMove(n){if(boardIndex+n<0)return;if(boardIndex+n>=stages.length){modal.close();return}boardIndex+=n;renderBoard();}
 modal.addEventListener('close',()=>modal.classList.remove('boardMode'));
 document.addEventListener('keydown',e=>{if(modal.open&&modal.classList.contains('boardMode')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();boardMove(e.key==='ArrowLeft'?1:-1)}});
@@ -385,6 +420,26 @@ if(i===47)n=6
 if(i===48)n=4
 if(i===63)n=35
 if(i===68)n=123
+
+if(i===1)n=16; // same assignment for every value in row order
+if(i===10)n=v?22:43; // rank of I uses the original rank loop, not the example V
+if(i===17)n=10;
+if(i===21&&v===0)n=30;
+if(i===23)n=v?40:30;
+if(i===26)n=[50,59,74][v];
+if(i===42)n=21;
+if(i===48)n=4;
+if(i===50)n=16;
+if(i===63)n=v?35:28;
+if(i===71)n=12;
+if(i===73)n=22;
+if(i===79)n=v?55:50;
+if(i===82)n=8;
+if(i===83)n=[12,16,13][v];
+if(i===86)n=24;
+if(i===89)n=8;
+if(i===90)n=27;
+if(i===92)n=[85,90,91][v];
 return [k,n]}
 function fullSourceRange(k,n){
  const lines=M.src[k-1],r=SOURCE_SPANS[k-1].find(([a,b])=>n>=a&&n<=b);
@@ -393,7 +448,7 @@ function fullSourceRange(k,n){
 function sourceRange(k,n,full=original){
  const lines=M.src[k-1];if(full)return [1,lines.length];
  let [a,b]=fullSourceRange(k,n);
- return [Math.max(a,n-4),Math.min(b,n+4)];
+ return [Math.max(a,n-3),Math.min(b,n+3)];
 }
 function sourceSteps(k,from,end){
  let out=[];for(let j=from;j<=end;j++){let t=M.src[k-1][j-1].trim();if(t&&!t.startsWith('#')&&!/^[{}]+$/.test(t))out.push(j);}return out;
@@ -449,19 +504,81 @@ function visualResult(){
  if(i===68)return 'c0 = '+t;
  return t;
 }
+
+const SCENE_QUESTION=["عندنا أربع علامات. كيف نخزّنها معاً ونضيف نقطة لأي طالب؟ اختر رقم الطالب.", "عندنا ست قيم وجدول فارغ. أين تذهب كل قيمة؟ حرّك رقمها.", "نفس الأرقام، لكن هل نملأ الجدول صفاً صفاً أم عموداً عموداً؟ بدّل الترتيب.", "عندنا جدولان بالحجم نفسه. متى نجمع الخانات ومتى نضربها؟ اختر العملية.", "كيف نحسب خلية واحدة من حاصل ضرب مصفوفتين؟ اختر الخلية وتتبع الجمع.", "كيف تنتقل خانة من A إلى منقولها؟ اخترها وراقب الصف والعمود.", "عندنا فاتورتان مجهولتا السعر. جرّب سعر الدفتر حتى يتطابق سعر القلم.", "كيف يحل gauss_solve المعادلتين؟ انتقل من الحذف إلى التعويض العكسي.", "هل المتجه الثاني يضيف اتجاهاً جديداً؟ غيّر إحداثيه وراقب الرتبة.", "لماذا الرتبة ليست عدد الصفوف دائماً؟ تابع المحاور خطوة خطوة.", "كيف نعرف إن كانت الاتجاهات كلها مستقلة؟ قارن V بمصفوفة الهوية.", "كيف نصف نفس النقطة بأساس مختلف؟ غيّر ارتفاعها ثم احسب المعاملات.", "كيف تتحول نقطة عند ضربها بالمصفوفة؟ جرّب قوة التحويل.", "ماذا يخبرنا محدد المصفوفة عن المساحة؟ غيّر العنصر الأخير.", "كيف نسترجع مصفوفة الهوية لنحصل على المعكوس؟ تابع العمليات على الجانبين.", "متى يكون اتجاهان متعامدين؟ غيّر الزاوية حتى يصبح dot صفراً.", "هل دوران الشكل يغيّر طوله؟ غيّر الزاوية وافحص QᵀQ.", "هل تكبير المتجه يغيّر زاويته؟ كبّر y وقارن الجداء والزاوية.", "أي نقطة على الخط هي الأقرب إلى b؟ جرّب t حتى تصغر المسافة.", "كيف نسقط نقطة على مستوى؟ تابع b ثم إسقاطها ثم الفرق.", "متى تبقى صورة المتجه على خطه بعد تطبيق A؟ غيّر ميل المتجه.", "كيف تصل خوارزمية QR إلى مصفوفة قطرية؟ تابع Ak بعد كل دورة.", "كيف نستفيد من التحليل القطري لحساب قوة المصفوفة؟ غيّر عدد التكرارات.", "هل xᵀAx موجب في كل اتجاه؟ قارن المصفوفتين.", "متى تفقد المصفوفة إيجابيتها؟ غيّر r وانظر إلى القيم الذاتية والاختبار.", "كيف يبني Cholesky مصفوفة R؟ اختر صفاً واربطه بالحساب.", "كيف نحذف عناصر A ونحتفظ بمعلومات الحذف؟ تابع P ثم L ثم LU.", "كيف يعيد QR بناء كل عمود من A؟ اختر العمود.", "ما مقدار المعلومات المفقودة إذا احتفظنا بقيم مفردة قليلة؟ غيّر العدد.", "كيف نقيس حجم المصفوفة؟ اختر معياراً واحداً وقارن طريقته.", "كيف نعرف اتجاه تغيّر الدالة؟ غيّر x₁ ولاحظ التدرج.", "كيف نضرب خليتين متناظرتين؟ اختر خانة من حاصل Hadamard.", "كيف يصنع عنصر واحد كتلة كاملة؟ اختر موقعه في حاصل Kronecker.", "كيف نعرف احتمال تجاوز مهلة الانتظار؟ غيّر عدد الدقائق.", "كيف تتحول مساحة تحت المنحنى إلى احتمال؟ حرّك الحد z.", "كيف يقرّب Simpson مساحة المنحنى؟ غيّر عدد الفترات.", "كيف نحسب احتمالاً من توزيع Beta؟ حرّك الحد x.", "لماذا نحتاج Beta الناقصة لحساب t وF؟ اختر التحويل وراقب مدخله.", "نعرف الاحتمال ونريد الحد. كيف يضيّق التنصيف المجال؟ تابع الدورات.", "كيف نجد كمية تقع بين قيمتين من العينة؟ غيّر p.", "أي ميل يلائم درجات الطلاب؟ جرّبه حتى ينخفض مجموع مربعات الأخطاء.", "كيف نحوّل مشاهدة واحدة إلى صف في مصفوفة التصميم؟ اختر رقمها.", "أي قيمة لمعامل X1 تجعل الخطأ أصغر؟ حرّك المعامل وقارن RSS.", "كيف نستخرج معاملات الانحدار من المعادلات الطبيعية؟ اختر المعامل.", "كيف يصل النموذج إلى تنبؤ واحد؟ اختر مشاهدة وراقب مساهمات المعاملات.", "لماذا نقسم RSS على n أحياناً وعلى n-k أحياناً أخرى؟ بدّل المقام.", "كم يفسر النموذج من تغير y؟ اختر مشاهدة وقارن الباقي مع R² الكلي.", "متى يكون تقدير 3 غير كافٍ لاستبعاد الصفر؟ غيّر الخطأ المعياري.", "ماذا يحدث لفاصل الثقة عندما نرفع مستوى الثقة؟ اختر المستوى.", "هل المعامل مختلف عن الصفر وفق الاختبار؟ اختره وقارن t وp.", "كيف يقيس F تحسن النموذج كله؟ تابع مراحل الحساب.", "كم ينخفض RSS عند إضافة متغير جديد؟ اختر ترتيب الإضافة.", "كيف تغيّر نقطة واحدة خط الانحدار؟ حرّك النقطة وقارن الميل وCook.", "متى يجعل ترابط المتغيرات التقدير غير مستقر؟ غيّر R² المساعد.", "هل البواقي تتوزع حول الصفر وبانتشار ثابت؟ اختر الرسم المناسب.", "كيف نرى انحراف البواقي عن الطبيعي؟ اختر رتبة وقارن الكميتين.", "هل كل نقطة بعيدة عن المتوسط مؤثرة؟ اختر مشاهدة وقارن الرافعة وCook.", "هل يستحق متغير إضافي تعقيد النموذج؟ غيّر مقدار التحسن.", "كيف تختلف عقوبة AIC وBIC عندما نزيد المعاملات؟ غيّر عددها.", "كيف نختار أفضل إضافة وفق AIC؟ قارن الخيارات في كل جولة.", "هل يختار BIC نفس المتغيرات؟ تابع الجولات وقارن العقوبة.", "هل نحتاج أوزاناً أو تصحيح ارتباط أو نموذجاً ثنائياً؟ اختر حالة البيانات.", "ماذا يحدث لو أعطينا القياسات الدقيقة وزناً أكبر؟ بدّل الأوزان.", "كيف يزيل GLS الترابط بين الأخطاء؟ قارن قبل التحويل وبعده.", "كيف تتحول قيمة خطية إلى احتمال بين صفر وواحد؟ غيّر η.", "كيف تتحسن معاملات الانحدار اللوجستي عبر التكرار؟ اختر رقم الدورة.", "متى يصبح وزن المشاهدة قريباً من الصفر؟ جرّب قيماً متطرفة.", "هل تختلف نقاط البداية بين المجموعات؟ قارن مكوّنات التباين.", "كيف يؤثر عدد مشاهدات المجموعة على معامل التصحيح؟ غيّر m.", "كيف تتوازن البيانات والمعرفة السابقة؟ غيّر دقة القبلي.", "ماذا يعني قبلي واسع أو ضيق؟ اختر التباين وراقب المنحنى.", "كيف تغير معلومات القبلي معامل الانحدار؟ قارن المتوسط اللاحق.", "كيف يتغير تقدير تباين الخطأ بعد رؤية البيانات؟ بدّل القبلي.", "كيف يصف التوزيع اللاحق عدم اليقين في المعامل؟ قارن الفواصل.", "كيف تتغير سحابة النقاط عندما يتغير الارتباط؟ حرّك r.", "كيف نقدر التغاير من عينة؟ غيّر حجمها وقارن S مع Σ.", "هل كل النقاط ذات البعد نفسه نادرة بنفس الدرجة؟ اختر زاوية.", "كيف نقيس البعد مع ترابط ثلاثة متغيرات؟ اختر مشاهدة.", "كيف يقرر مولد Gamma قبول اقتراح؟ حرّك x وقارن الشرط.", "كيف تختلف مصفوفة Wishart المفردة عن متوسط 2000 منها؟ بدّل الاختيار.", "كيف نوزع 100 محاولة على ثلاث فئات؟ اختر سحبة.", "كيف نولد احتمالات مجموعها واحد؟ اختر سحبة Dirichlet.", "كيف تتغير معرفتنا بنجاح تجربة عند وصول نتائج جديدة؟ تابع المحاولات.", "ما الفرق بين القبلي والإمكان والبعدي؟ اختر كل منحنى.", "كيف نلخص التوزيع اللاحق؟ اختر المتوسط أو المنوال أو الفاصل.", "كيف تتغير حالة سلسلة Metropolis؟ اختر دورة من السلسلة.", "لماذا قُبل أو رُفض الاقتراح في دورة معينة؟ اخترها وقارن u وα.", "ماذا يحدث لمتوسط السلسلة عندما نستبعد البداية؟ غيّر Burn-in.", "كيف يحدّث Gibbs المتوسط والتباين بالتناوب؟ اختر دورة.", "كيف نحول الانحراف القبلي إلى دقة؟ بدّل العرض.", "ما الذي تحفظه كل سحبة من الانحدار البايزي؟ اختر سحبة.", "كيف نفحص إذا كانت بيانات النموذج المحاكاة شبيهة بالحقيقية؟ اختر إحصاءً.", "كيف نقارن الملاءمة والعقوبة بين نموذجين؟ اختر حد WAIC."];
+const SCENE_OUTPUT = [["x[i]","x[i] + 1"],["i","j","M[i,j]"],["M[2,1]"],["@C"],["@cell"],["A[i,j]","At[j,i]"],["y (1)","y (2)","|difference|"],["@Gauss"],["|det(V)|","rank(V)"],["@V"],["rank"],["c1","c2"],["T(x)[1]","T(x)[2]"],["det(A)"],["@augmented"],["dot(u,v)"],["@Q^T Q"],["@angle"],["||b - p||^2"],["@projection"],["(Av)[1]","(Av)[2]"],["@Ak"],["(A^n x)[1]","(A^n x)[2]"],["x^T A x"],["@pd"],["R[j,1]","R[j,2]","R[j,3]"],["@LU"],["A[1,j]","A[2,j]","A[3,j]"],["||A - A_k||_F"],["@norm"],["g[1]","g[2]"],["(A ⊙ B)[i,j]"],["@block"],["P(T > t)"],["P(Z <= z)"],["CDF approximation"],["P(X <= x)"],["beta input x"],["lo","hi"],["Q(p)"],["RSS"],["1","X1","X2","X3"],["RSS"],["@beta"],["prediction","y","residual"],["@variance"],["residual","R^2"],["lower","upper"],["lower","upper"],["t","p"],["@F"],["SS (added)"],["@Cook"],["VIF"],["min","max"],["theoretical","observed"],["h","r","Cook D"],["delta AIC","delta BIC"],["AIC penalty","BIC penalty"],["AIC"],["BIC"],["model"],["beta0","beta1"],["e[1]","e[2]","e[3]","e[4]"],["mu","W"],["beta0","beta1","beta2","beta3"],["W < 1e-10"],["sd_group","sd_resid"],["@c0"],["posterior mean"],["prior sd"],["posterior beta1"],["E(sigma^2 | y)"],["lower95","upper95"],["sample correlation"],["@cov"],["d^2"],["d^2"],["accepted"],["@Wishart"],["count A","count B","count C"],["A (%)","B (%)","C (%)"],["posterior mean"],["density(theta=0.7)"],["@Beta"],["current_mu"],["@MH"],["mean","sd"],["mu","sigma^2"],["@precision"],["beta0","beta1","beta2","beta3","sigma^2"],["ppp"],["@WAIC"]];
+const SCENE_COUNT = 93;
+function stateDisplay(){return choices[i]?.[stateKey(v)] ?? L[i].label+': '+shortValue(v);}
+function outputFormat(){
+ const t=program().results[stateKey(v)];
+ const keys=SCENE_OUTPUT[i], a=t.trim().split(/\s+/), z=keys[0];
+ const pair=(names,values)=>names.map((k,j)=>k+' = '+values[j]).join('   |   ');
+ const matrix=(m)=>m.map(r=>r.map(x=>Number.isFinite(x)?Number(x.toPrecision(6)):'—').join('  ')).join('\n');
+ if(z==='@cell')return visualResult();
+ if(z==='@angle'){let ratio=32/(Math.sqrt(14)*Math.sqrt(77));return pair(['dot(x,y)','cos(theta)','theta (deg)'],[a[0],a[1],(Math.acos(Math.max(-1,Math.min(1,ratio)))*180/Math.PI).toFixed(4)]);}
+ if(z==='@Gauss')return v<2?'[A | b]\n'+t:visualResult();
+ if(z==='@C')return 'C =\n'+t;
+ if(z==='@V')return 'V =\n'+t;
+ if(z==='@augmented')return '[A | I] (updated)\n'+t;
+ if(z==='@Q^T Q')return 'Q^T Q =\n'+t;
+ if(z==='@Ak')return 'A_'+v+' =\n'+t;
+ if(z==='@projection')return pair((v===0?['b[1]','b[2]','b[3]']:v===1?['proj[1]','proj[2]','proj[3]']:['r[1]','r[2]','r[3]']),a);
+ if(z==='@pd')return pair(['lambda1','lambda2','PD'],[(1+v).toFixed(2),(1-v).toFixed(2),t]);
+ if(z==='@LU')return ['P A','L','L U'][v]+' =\n'+t;
+ if(z==='@norm')return ['norm_1','norm_inf','norm_frobenius','norm_2'][v]+' = '+t;
+ if(z==='@block')return 'A[i,j] * B =\n'+t;
+ if(z==='@beta')return 'beta_'+v+' = '+t;
+ if(z==='@variance')return (v===1?'sigma2_mle':'sigma2_unbiased')+' = '+t;
+ if(z==='@F')return ['TSS - RSS','MS model','F_stat'][v-1]+' = '+t;
+ if(z==='@Cook'||z==='@c0')return visualResult();
+ if(z==='@cov'){return 'S[1,2] = '+t;}
+ if(z==='@Wishart')return (v?'W_avg':'wishart_sample')+' =\n'+matrix(v?M.avg:M.W);
+ if(z==='@Beta')return v===2?pair(['lower95','upper95'],a):(v===0?'post_mean':'post_mode')+' = '+t;
+ if(z==='@MH'){const q=M.trial[v-1];return pair(['u','alpha','accept','current_mu'],[q[2].toPrecision(6),q[3].toPrecision(6),q[2]<q[3]?'TRUE':'FALSE',t]);}
+ if(z==='@precision')return pair(['beta0','beta1','beta2','beta3'].map(x=>v?'precision('+x+')':'sd('+x+')'),a);
+ if(z==='@WAIC'){let k=['lppd','p_waic','WAIC'][v],f=ALIGNED.waic.full,g=ALIGNED.waic.small;let value=q=>v===0?-q[0]/2+q[1]:v===1?q[1]:q[0];return pair(['Full '+k,'No X3 '+k],[value(f).toPrecision(7),value(g).toPrecision(7)]);}
+ if(a.length===keys.length)return pair(keys,a);
+ return keys.join(' / ')+'\n'+t;
+}
+function sceneProvenance(){return SCENE_LINK[i][2]==='توضيح'?'مثال توضيحي مرتبط بالكود':SCENE_LINK[i][2]==='تتبّع'?'تتبّع تنفيذ R':'ناتج مرتبط بتابع R';}
+function currentLineDetail(k,n,anchor){
+ if(i===4){
+  let row=Math.ceil(v/2),col=(v-1)%2+1,steps=ALIGNED.mm.filter(a=>a[0]===row&&a[1]===col),t=M.src[k-1][n-1];
+  if(/s\s*<-\s*0/.test(t))return 'C['+row+','+col+'] : s = 0';
+  if(/s\s*<-\s*s\s*\+/.test(t))return steps.map(a=>'k='+a[2]+' → s='+a[3]).join('\n');
+  if(/C\[i, j\]\s*<-\s*s/.test(t))return 'C['+row+','+col+'] = '+program().results[stateKey(v)];
+ }
+ if(n===anchor)return outputFormat();
+ return '';
+}
+function sceneExplanation(k,n,anchor){
+ const t=M.src[k-1][n-1].trim();
+ if(i===4){
+   if(t.includes('mat_mult <- function'))return 'Mat_mult يستقبل مصفوفتين A وB. هدفنا حساب خلية من C بضرب صف من الأولى وعمود من الثانية.';
+   if(/s\s*<-\s*0/.test(t))return 'نبدأ s من صفر لكل خلية جديدة، حتى لا يدخل مجموع الخلية السابقة بالحساب.';
+   if(/s\s*<-\s*s\s*\+/.test(t))return 'نضيف حاصل ضرب صف A وعمود B إلى s. القيم تخص الخلية المحددة في الرسم.';
+   if(/C\[i, j\]\s*<-\s*s/.test(t))return 'بعد انتهاء الحلقة الداخلية نضع مجموع s في الخلية المحددة من C.';
+ }
+ if(n===anchor)return escapeHTML(SCENE_LINK[i][1]);
+ let declaration=t.match(/^([\w.]+)\s*<-\s*function\(([^)]*)\)/);
+ if(declaration)return 'نجهّز التابع <bdi>'+escapeHTML(declaration[1])+'</bdi> ومدخلاته <bdi>'+escapeHTML(declaration[2])+'</bdi> قبل حساب النتيجة.';
+ return explainOriginal(k,n);
+}
 function codePanel(scroll=false){
- let p=program(),[k,n]=selectedSource(),[from,end]=sourceRange(k,n),lines=M.src[k-1],active=stepAt>=from&&stepAt<=end?stepAt:n,linked=stepAt===-1;
+ let [k,n]=selectedSource(),[from,end]=sourceRange(k,n),lines=M.src[k-1],active=stepAt>=from&&stepAt<=end?stepAt:n;
  exampleTab.setAttribute('aria-pressed',!original);originalTab.setAttribute('aria-pressed',original);
  shown=lines.slice(from-1,end).join('\n');
  editor.innerHTML=lines.slice(from-1,end).map((t,j)=>lineHTML(t,j+from,j+from===active,'data-step="'+(j+from)+'" onclick="focusCode('+(j+from)+')"')).join('');
  fileName.textContent='lesson.R · '+String(k).padStart(2,'0')+' / '+from+'–'+end;
- which.textContent=linked?(SCENE_LINK[i][2]==='توضيح'?'حاصل المثال التوضيحي':'ناتج R للمشهد'):'تتبّع السطر '+active+' · الأصل';
- result.textContent=linked?visualResult():traceAt(k,active);
- result.classList.toggle('trace-empty',!linked&&!ORIGINAL_TRACE.snap[k+'-'+active]);
- explain.innerHTML=linked?escapeHTML(SCENE_LINK[i][1]):explainOriginal(k,active);
+ let detail=currentLineDetail(k,active,n);
+ which.textContent=detail&&active!==n?'قيمة وسيطة للخلية المختارة':sceneProvenance()+' · '+stateDisplay();
+ result.textContent=active===n?outputFormat():(detail||outputFormat());
+ result.classList.remove('trace-empty');
+ explain.innerHTML=sceneExplanation(k,active,n)+(active!==n&&!detail?'<small class="scene-note">النتيجة أعلاه تخص الرسم المختار، وليست تنفيذ هذا السطر وحده.</small>':'');
  stepBtn.textContent='السطر التالي ←';
  let el=editor.querySelector('.activeLine');if(el)editor.scrollTop=Math.max(0,el.getBoundingClientRect().top-editor.getBoundingClientRect().top+editor.scrollTop-editor.clientHeight*.38);
 }
+
 async function copyText(t,b){try{await navigator.clipboard.writeText(t);let x=b.textContent;b.textContent='تم النسخ';setTimeout(()=>b.textContent=x,1300)}catch{let field=document.createElement('textarea');field.dir='ltr';field.value=t;b.after(field);field.focus();field.select();field.onblur=()=>field.remove()}}
 function copyVisible(){copyText(shown,$('copyBtn'))}
 function downloadR(withPrereqs=false){
@@ -483,7 +600,7 @@ function sceneChallenge(){
 }
 function licenseView(){heading.textContent='ترخيص الخط';content.innerHTML='<pre dir="ltr">'+escapeHTML(FONT_LICENSE)+'</pre>';modal.showModal();modal.scrollTop=0;}
 function sourceView(){stopPlay();let [k,n]=selectedSource();heading.textContent='lesson.R · الدرس '+num(k-14);content.innerHTML='<div class="row"><a target="_blank" rel="noopener" href="https://github.com/Mounir-Almzayek/advanced-r-from-scratch/blob/7eec46331928c981c6d676d914e5d81c9bd64b3c/'+M.path[k-1]+'#L'+n+'">GitHub ↗</a><button onclick="copyText(M.src['+(k-1)+'].join(\'\\n\'),this)">نسخ الملف الأصلي</button><button onclick="downloadR()">تنزيل المصدر</button><button onclick="outputView()">مخرجات R</button></div><p>من جذر المستودع شغّل <bdi>Rscript --vanilla run_lesson.R '+String(k).padStart(2,'0')+'</bdi> لتحميل الدروس السابقة. المقطع المضيء يربط الفكرة بالمصدر.</p><pre>'+M.src[k-1].map((t,j)=>lineHTML(t,j+1,j+1===n)).join('')+'</pre>';modal.showModal();content.querySelector('.activeLine').scrollIntoView({block:'center'})}
-function guide(){stopPlay();heading.textContent='دليل العرض';content.innerHTML='<h2>ترتيب الدرس</h2><p>ابدأ بالسؤال والرسم، غيّر المدخلات لتوضيح الفكرة، ثم انتقل للمقطع الأصلي. اضغط شرح مكبّر لعرض الأسطر خطوة بخطوة. القيمة في لوحة الكود مسجّلة من تشغيل الدرس الأصلي، وليست ناتجة عن تغيير المنزلق.</p><p>يمكن تثبيت حالتين ومقارنتهما بصريًا. المقطع، الملف الكامل، والتنزيل جميعها تعتمد الكود الحقيقي في المستودع. من مسار الدرس ستجد سؤال افتتاحي وتجربة وشرح كود وسؤال تحقق؛ الأسئلة لها إجابات مخفية. المرجع السابق اختياري فقط.</p><h2>تشغيل R</h2><p>ثبّت R، ثم من جذر المشروع شغّل <bdi>Rscript --vanilla run_lesson.R 05</bdi> أو <bdi>Rscript --vanilla run_all.R</bdi>. على Windows يمكن أيضًا تشغيل <bdi>run_lesson.ps1 -Lesson 5</bdi> أو <bdi>run_all.ps1</bdi>. زر تنزيل المصدر ينزّل ملف الدرس الأصلي؛ من مخرجات R يمكنك تنزيل الدروس السابقة معه. لا يشغّل المتصفح R حيًا.</p><h2>مفاتيح العرض</h2><p>الأسهم للتنقّل، <bdi>F</bdi> لملء الشاشة، <bdi>P</bdi> للتشغيل والإيقاف، <bdi>R</bdi> للإعادة، و<bdi>T</bdi> لتتبّع أسطر المصدر.</p><p><button onclick="licenseView()">ترخيص الخط المضمّن</button></p>';modal.showModal();modal.scrollTop=0;}
+function guide(){stopPlay();heading.textContent='دليل العرض';content.innerHTML='<h2>ترتيب الدرس</h2><p>ابدأ بالسؤال والرسم، غيّر المدخلات لتوضيح الفكرة، ثم انتقل للمقطع الأصلي. اضغط شرح مكبّر لعرض الأسطر خطوة بخطوة. تتغير نتيجة المشهد مع اختيارك، وتبقى حالة الرسم نفسها أثناء شرح الكود. عند وجود مثال توضيحي نميّزه عن تشغيل الدرس الأصلي.</p><p>يمكن تثبيت حالتين ومقارنتهما بصريًا. المقطع، الملف الكامل، والتنزيل جميعها تعتمد الكود الحقيقي في المستودع. من مسار الدرس ستجد سؤال افتتاحي وتجربة وشرح كود وسؤال تحقق؛ الأسئلة لها إجابات مخفية. المرجع السابق اختياري فقط.</p><h2>تشغيل R</h2><p>ثبّت R، ثم من جذر المشروع شغّل <bdi>Rscript --vanilla run_lesson.R 05</bdi> أو <bdi>Rscript --vanilla run_all.R</bdi>. على Windows يمكن أيضًا تشغيل <bdi>run_lesson.ps1 -Lesson 5</bdi> أو <bdi>run_all.ps1</bdi>. زر تنزيل المصدر ينزّل ملف الدرس الأصلي؛ من مخرجات R يمكنك تنزيل الدروس السابقة معه. لا يشغّل المتصفح R حيًا.</p><h2>مفاتيح العرض</h2><p>الأسهم للتنقّل، <bdi>F</bdi> لملء الشاشة، <bdi>P</bdi> للتشغيل والإيقاف، <bdi>R</bdi> للإعادة، و<bdi>T</bdi> لتتبّع أسطر المصدر.</p><p><button onclick="licenseView()">ترخيص الخط المضمّن</button></p>';modal.showModal();modal.scrollTop=0;}
 const choices={2:['بالأعمدة','بالصفوف'],3:['جمع','ضرب عنصري'],7:['البداية','الحذف','القسمة','التعويض'],9:['الأصل','حذف صف','المحاور'],10:['يمر بالأصل','خط مزاح'],19:['المرصود','الإسقاط','الباقي'],23:['المصفوفة A','المصفوفة B'],26:['التبديل','العاملان','التحقّق'],29:['معيار 1','اللانهاية','فروبينيوس','الطيفي'],37:['توزيع t','توزيع F','الذيل العلوي'],45:['القسمة على n','تصحيح التحيّز'],48:['90%','95%','99%'],50:['التحسّن','المتوسط','النسبة'],54:['البواقي','الانتشار'],61:['ضجيج متزايد','ارتباط زمني','استجابة ثنائية','فروع'],62:['أوزان متساوية','أوزان متفاوتة'],63:['قبل التبييض','بعد التبييض'],67:['تجميع فقط','أثر حقيقي'],68:['خام','بعد الانكماش'],79:['سحبة','المتوسط'],83:['القبلي','الإمكان','البعدي'],84:['المتوسط','المنوال','الفاصل'],89:['الانحراف','الدقّة'],91:['المتوسط','الانحراف','القيمة القصوى'],92:['الملاءمة','العقوبة','WAIC']}
 const labels={2:['بالأعمدة','بالصفوف'],5:['الأصل','المنقول'],9:['الأصل','بعد الاختزال'],12:['الصورة','العمود الثاني','الزاوية'],13:['الضلع الأول','الضلع الثاني'],25:['المصفوفة','عامل تشوليسكي'],28:['الأصل','التقريب'],35:['الكثافة','مساحة التكامل'],36:['الكثافة','المساحة','الحدّ'],47:['الفاصل','الفرق','الصفر'],78:['القبول',null,'العدد المنتظم'],0:['قبل الزيادة','بعد الزيادة'],1:['القائمة','المصفوفة'],4:['صف الكميات','عمود الأسعار','الفاتورة'],6:['الفاتورة الأولى','الفاتورة الثانية','الفارق'],8:['الاتجاه الأول','الاتجاه الثاني'],11:['الخطوة الأولى','الثانية','الموقع'],15:['المحور','الاتجاه','الإسقاط'],18:['المسار',null,'الباقي'],20:['المدخل','الصورة'],30:['الدالة',null,'المماس'],33:['الكثافة',null,'التأخّر'],34:['المساحة',null,'الحدّ'],40:['التنبؤ','الدرجات','الخطأ'],46:['البيانات','التطابق','المشاهدة'],47:['الفاصل','الفرق','الصفر'],52:['مع النقطة','بدونها','النقطة'],54:['القياسات',null,'رقم 81'],55:['البواقي','المرجع','الرتبة'],56:['المشاهدات',null,'المحددة'],62:['القياسات',null,'خط الملاءمة'],76:['مسافة ثابتة',null,'النقطة'],83:['البعدي','الإمكان',null,'القبلي'],85:['السلسلة','المتوسط الدقيق','الحالة'],87:['السحبات',null,'بداية الاحتفاظ'],91:['أدنى من المرصود','بلغته أو تجاوزته','المرصود']}
 function legendFor(){return (labels[i]||[]).map((a,k)=>a&&(i!==83||k===3||v>=2-k)?'<span style="--c:'+ [blue,green,red,grey][k]+'">'+a+'</span>':'').join('')}
@@ -496,7 +613,7 @@ heading.textContent=l.title;content.innerHTML='<div class="comparison">'+card(a,
 function plot(live=false){let l=L[i];draw.classList.toggle('live',live);let d=drawAt(v);draw.innerHTML=d.svg;caption.innerHTML=d.info;legend.innerHTML=legendFor();if($('out'))$('out').textContent=shortValue(v);if($('cueBtn'))$('cueBtn').textContent=v===cues[i][0]?'رجوع للمثال':cues[i][1];counter.textContent=(l.max-l.min)/l.step<=12&&!choices[i]?(stateKey(v)+1)+' / '+(stateKey(l.max)+1):'';codePanel(!live)}
 function closeTools(){let q=$('toolsMenu');if(q)q.open=false;}
 function go(j){if(j<0||j>=L.length)return;stopPlay();saved=null;original=false;stepAt=-1;i=j;let l=L[i],c=l.c,a=ch(c),k=a.indexOf(i);v=l.v;pin.textContent='ثبّت للمقارنة';pin.classList.remove('soft')
-breadcrumb.innerHTML=chapters[chapter(c)]+'　/　الدرس '+(c+14)+' من 25';progress.style.width=((i+1)*100/L.length)+'%';lessonLabel.innerHTML='<bdi>'+num(c)+'</bdi>　'+nameOf(c);titleText.textContent=l.title;introText.textContent=SCENE_LINK[i][0];chart.textContent=l.chart
+breadcrumb.innerHTML=chapters[chapter(c)]+'　/　الدرس '+(c+14)+' من 25';progress.style.width=((i+1)*100/L.length)+'%';lessonLabel.innerHTML='<bdi>'+num(c)+'</bdi>　'+nameOf(c);titleText.textContent=l.title;introText.textContent=SCENE_QUESTION[i];chart.textContent=l.chart
 let input=choices[i]?'<select id="sl" onchange="change(+this.value)">'+choices[i].map((str,t)=>'<option value="'+(l.min+t)+'">'+str+'</option>').join('')+'</select>':'<input id="sl" type="range" min="'+l.min+'" max="'+l.max+'" step="'+l.step+'" oninput="change(+this.value)"><output id="out" dir="auto" for="sl"></output>'
 controls.innerHTML='<div class="ctrl"><label for="sl">'+(choices[i]?'الحالة':l.label)+'</label>'+input+'<button onclick="advance(-1)" aria-label="إنقاص">−</button><button onclick="advance(1)" aria-label="زيادة">＋</button></div><div class="row" style="margin-top:7px"><button id="play" class="action" onclick="play()">▶ تشغيل</button>'+(cues[i]?'<button id="cueBtn" class="soft" onclick="cue()"></button>':'')+'<small dir="ltr" id="counter"></small></div>'
 $('sl').value=v;dots.innerHTML=a.map((m,t)=>'<button title="'+L[m].title+'" aria-label="'+L[m].title+'" class="'+(t<k?'done':'')+'" aria-current="'+(t===k)+'" onclick="go('+m+')"></button>').join('')
@@ -544,7 +661,7 @@ Object.assign(L[68],{title:'تأثير حجم المجموعة في النموذ
  txt(305,283,'c0 = '+rd(c,4),green,26);
  return 'كلما زاد m يصغر c0؛ هذا المعامل في lmm_reml يدخل في حساب كتلة الارتباط. قيمة g من النموذج الأصلي.';
 }});
-const priorInfluence=L[52].fn;L[52].fn=function(x){let t=priorInfluence(x);let r=program().results[stateKey(x)];return t+'؛ قيمة Cook للنقطة الأخيرة: '+(r.includes('undefined')?'غير معرّفة عند تطابق الخط تماماً':r.trim().split(/\s+/).slice(-1)[0])+'.';};
+const priorInfluence=L[52].fn;L[52].fn=function(x){let t=priorInfluence(x);let r=program().results[stateKey(x)];return t+' قيمة Cook للنقطة الأخيرة: '+(r.includes('undefined')?'غير معرّفة عند تطابق الخط تماماً':r.trim().split(/\s+/).slice(-1)[0])+'.';};
 for(let j=0;j<L.length;j++)L[j].body=SCENE_LINK[j][0];
 choices[7]=['البداية','الحذف','حساب y','حساب x'];
 choices[9]=['الأصل','المحور الأول','المحور الثاني'];
