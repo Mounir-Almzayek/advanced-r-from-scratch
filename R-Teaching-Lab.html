@@ -354,6 +354,15 @@ function board(){
  boardSource={k,n,from,end};let candidates=sourceSteps(k,from,end),anchorText=M.src[k-1][n-1].trim(),before=candidates.filter(t=>t<n),after=candidates.filter(t=>t>n);
  let chosen=[];
  if(i===4){chosen=[33,45,49,52].filter(t=>t>=from&&t<=end);}
+ else if(i===38){chosen=[136,138,141, v>0?147:141].filter(t=>t>=from&&t<=end);}
+ else if(i===39){chosen=[187,188,189,190].filter(t=>t>=from&&t<=end);}
+ else if(i===48){chosen=[2,4,6,7].filter(t=>t>=from&&t<=end);}
+ else if(i===54){chosen=(v?[45]:[38,39]).filter(t=>t>=from&&t<=end);}
+ else if(i===56){chosen=[23,24,26].filter(t=>t>=from&&t<=end);}
+ else if(i===70){chosen=[27,28].filter(t=>t>=from&&t<=end);}
+ else if(i===73){chosen=[19,20,22].filter(t=>t>=from&&t<=end);}
+ else if(i===91){chosen=[57,58].filter(t=>t>=from&&t<=end);}
+
  else {
    let declared=before.find(t=>M.src[k-1][t-1].includes('<- function'));
    let setup=before.filter(t=>n-t<=7&&/ <- |<-|^\s*(for|if)\s*\(/.test(M.src[k-1][t-1])).at(-1);
@@ -450,6 +459,7 @@ if(i===90)n=27;
 if(i===92)n=[85,90,91][v];
 return [k,n]}
 function fullSourceRange(k,n){
+ if(i===54&&k===17)return v?[45,48]:[38,39]; // only the plot the student sees
  if(i===27&&k===11)return [76,85]; // QR only, not the preceding LU block
  if(i===31&&k===13)return [22,23]; // Hadamard call and its own comment, not Kronecker
  const lines=M.src[k-1],r=SOURCE_SPANS[k-1].find(([a,b])=>n>=a&&n<=b);
@@ -564,6 +574,16 @@ function currentLineDetail(k,n,anchor){
 function graphSourceExplanation(k,n,anchor){
  if(n!==anchor)return null;
  const x=v;
+ 
+  if(i===38)return 'شرط cdf(mid) < p يقارن المساحة عند المنتصف مع 0.975. إذا كانت أصغر، نجعل lo=mid؛ وإلا hi=mid. المجال الظاهر يضيق مع كل دورة.';
+  if(i===39)return 'x[lo] + (h−lo) × (x[hi]−x[lo]) هو الاستيفاء. القطعة الملوّنة تصل القيمتين المحيطتين بالرتبة، والخط المتقطع يحدد Q(p).';
+  if(i===48)return 'qt_s(0.975,df_res) يعطي t* لفاصل 95%. نستخدم نفس صيغة β̂ ± t*SE للمستويات الثلاثة، ويبقى التقدير ثابتاً.';
+  if(i===54)return v?'plot(fit$fitted, sqrt(abs(std_res))) يعرض مقدار تشتت الخطأ دون إشارته.':'plot(fit$fitted, fit$resid) يرسم الفرق بين y وŷ؛ خط الصفر المتقطع يمثل عدم وجود خطأ.';
+  if(i===56)return 'cooks_d يجمع مربع الباقي المعياري مع h/(1−h)، ويقسم على عدد المعاملات k. الرسم يعرض h وr للمشاهدة المختارة.';
+  if(i===70)return 'V0 = diag(100,k) يعطي انحرافاً قبلياً شرطياً 10 عندما σ²=1. نغير V0 فقط لبيان انتشار المعامل قبل مشاهدة البيانات.';
+  if(i===73)return 'sc يحسب المقياس من bn/an وقطر Vn. ثم lower95 وupper95 = mn ± tq × sc. الرسم يبين المركز والحدين لكل V0.';
+  if(i===91)return 'mean(apply(y_rep,2,stat) >= stat(y)) يحسب عدد النسخ التي تحقق الشرط ثم يقسمه على 500. اللون الأخضر يعدّ النسخ الموافقة بالضبط حتى داخل الفئة التي يعبرها الخط.';
+
  if(i===8)return 'mat_rank يزيد r بعد كل محور مستقل. في الرسم مساحة متوازي الأضلاع |det(V)| تساوي صفراً فقط عندما يصبح المتجهان على الخط نفسه؛ عندها تنخفض الرتبة.';
  if(i===11)return 'gauss_solve(Bmat,x) يحل Bmat × coords = x. كل سهم في الرسم يمثل مساهمة أحد العمودين؛ المعامل السالب يعكس اتجاه العمود.';
  if(i===12)return 'السطر Tx يحسب A × x. الرسم يستخدم H = (1−t)I + tA للتوضيح؛ عند t=1 تصبح H=A نفسها، وعند t=0 لا يحدث تحويل.';
@@ -771,6 +791,67 @@ L[86].fn=n=>{
 L[90].fn=n=>{let r=M.reg[n-1];bars([...coef,'σ²'],r,1);return 'كل سحبة تخزن المعاملات الأربعة وتباين الخطأ σ². بعد حذف 1000 دورة من أصل 4000، نحتفظ بثلاثة آلاف سحبة.';};
 for (let j of [8,11,12,13,15,16,18,19,20,27,31,32,76]) labels[j]=[]; // Labels are now integral to these diagrams.
 labels[27]=[];labels[31]=[];labels[32]=[];
+
+/* Morning teaching audit. */
+L[38].chart='التنصيف: تضييق مجال البحث';
+L[38].fn=n=>{
+  let lo=-40,hi=40,mid=0,prob=.5;
+  for(let step=0;step<n;step++){mid=(lo+hi)/2;prob=cdf(mid);if(prob<.975)lo=mid;else hi=mid}
+  let w=hi-lo,q=(lo+hi)/2;axes(0,5,0,1,'z','P(Z ≤ z)');curve(0,5,cdf,blue);
+  line(62,Y(.975),570,Y(.975),green,2,'5 4');txt(562,Y(.975)+18,'p = 0.975',green,16,'end');
+  line(X(q),Y(0),X(q),Y(cdf(q)),red,2,'4 4');dot(X(q),Y(cdf(q)),6,red);
+  line(X(lo),272,X(hi),272,red,5);line(X(lo),264,X(lo),280,red,2);line(X(hi),264,X(hi),280,red,2);
+  txt(66,184,'lo = '+F(lo,6),red,18,'start');txt(66,207,'hi = '+F(hi,6),red,18,'start');txt(66,230,'hi − lo = '+(w<.001?w.toExponential(2):F(w,5)),grey,16,'start');
+  return 'الدورة '+n+': نقارن مساحة المنتصف بالهدف 0.975 ثم نستبدل أحد الحدّين. النقطة البرتقالية هي منتصف المجال الحالي للدورة التالية. المجال يتناقص للنصف كل مرة. الكمية المطلوبة ≈ 1.95996، ويتوقف التابع الأصلي عند تحقق tol.';
+};
+L[39].fn=p=>{
+  const a=[2,4,8,10,16],h=1+4*p,lo=Math.floor(h),hi=Math.ceil(h),q=a[lo-1]+(h-lo)*(a[hi-1]-a[lo-1]);
+  axes(0,1,0,17,'p','Q(p)');for(let k=0;k<a.length;k++){if(k)line(X((k-1)/4),Y(a[k-1]),X(k/4),Y(a[k]),blue,3);dot(X(k/4),Y(a[k]),5,blue);}
+  if(hi>lo)line(X((lo-1)/4),Y(a[lo-1]),X((hi-1)/4),Y(a[hi-1]),red,5);
+  line(X(p),Y(0),X(p),Y(q),red,2,'5 4');line(X(0),Y(q),X(p),Y(q),red,2,'5 4');dot(X(p),Y(q),7,red);
+  txt(66,42,'h = '+F(h,3)+'  |  Q(p) = '+F(q,3),red,18,'start');
+  return lo===hi?'h = '+F(h,3)+'، رتبة صحيحة؛ نأخذ x['+lo+'] = '+a[lo-1]+' مباشرة.':'h = '+F(h,3)+' بين الرتبتين '+lo+' و'+hi+'. نبدأ من '+a[lo-1]+' ثم نضيف '+F(h-lo,3)+' من الفرق '+(a[hi-1]-a[lo-1])+'. النتيجة '+F(q,3)+'.';
+};
+function teachIntervals(rows,sel,min,max){
+  const x=t=>115+445*(t-min)/(max-min),cy=k=>62+k*66;
+  for(let k=0;k<5;k++){let t=min+(max-min)*k/4;line(x(t),30,x(t),302,'#dbe3f2',1);txt(x(t),325,F(t,2),grey,15);}
+  rows.forEach(([name,b,l,h],k)=>{let y=cy(k),c=k===sel?red:blue;txt(100,y+5,name,grey,16,'end');line(x(l),y,x(h),y,c,5);line(x(l),y-7,x(l),y+7,c,2);line(x(h),y-7,x(h),y+7,c,2);dot(x(b),y,6,c);if(k===sel){txt(x(l),y-15,F(l,3),c,15);txt(x(h),y-15,F(h,3),c,15)}});
+  txt(560,346,'β₁',blue,18,'end');
+}
+L[48].fn=j=>{
+  let b=D.beta[1],se=D.se[1],rows=D.crit.map((t,k)=>[[90,95,99][k]+'%',b,b-t*se,b+t*se]);teachIntervals(rows,j,1.25,1.85);
+  let r=rows[j];return 'التقدير β̂₁ = '+F(b,4)+' ثابت. عند ثقة '+r[0]+' يصبح t* = '+F(D.crit[j],4)+'، والهامش = '+F(D.crit[j]*se,4)+'. الفاصل ~['+F(r[2],4)+', '+F(r[3],4)+']~. رفع الثقة يوسّع الفاصل دون تغيير المعامل.';
+};
+L[54].fn=j=>{
+  let y=j?D.s.map(x=>Math.sqrt(Math.abs(x))):D.res;axes(-6,14,j?0:-3,j?2:3,'التنبؤ ŷ',j?'√|r|':'الباقي e');
+  if(!j){line(X(-6),Y(0),X(14),Y(0),green,2,'5 4');txt(X(-5.5),Y(0)-10,'e = 0',green,16,'start');}points(D.f,y,80);
+  return j?'كل نقطة تعرض جذر القيمة المطلقة للباقي المعياري، لذا لا يوجد تحت الصفر. نبحث عن زيادة الانتشار مع التنبؤ؛ لا يظهر نمط مروحة واضح هنا.':'الخط المتقطع يعني تنبؤًا دقيقًا، والنقطة 81 أعلى منه بقيمة '+F(y[80],3)+'. نبحث عن تجمع الأخطاء حول الصفر دون انحناء واضح، لا عن انعدام جميع الأخطاء.';
+};
+L[56].fn=j=>{
+  let k=j-1,h=D.h[k],r=D.s[k],d=D.d[k];axes(0,.2,-3,3,'الرافعة h','الباقي المعياري r');
+  line(X(.08),Y(-3),X(.08),Y(3),green,2,'5 4');txt(X(.08)+7,44,'2k/n = 0.08',green,16,'start');points(D.h,D.s,k);
+  return 'المشاهدة '+j+': ~h = '+F(h,4)+'~، ~r = '+F(r,4)+'~، ~Cook D = '+F(d,5)+'~. الخط الأخضر إرشادي للرافعة، وليس قرار حذف. '+(h>.08?'رافعتها مرتفعة نسبياً؛ ':'رافعتها دون الحد الإرشادي؛ ')+'التأثير يحتاج الرافعة والباقي معاً.';
+};
+L[70].fn=j=>{
+  let sd=Math.sqrt(vs[j]),a=-3*sd,b=3*sd,f=x=>norm(x/sd)/sd;axes(a,b,0,.46/sd,'β₁','الكثافة الشرطية');
+  curve(-sd,sd,f,green,true);curve(a,b,f,blue);line(X(0),Y(0),X(0),Y(f(0)),red,2,'5 4');txt(66,43,'SD = '+F(sd,4),red,18,'start');
+  return 'نثبّت σ² للخطأ عند 1، ومن ثم الانحراف القبلي ~√V₀ = '+F(sd,4)+'~. المنطقة المظللة من ~−SD~ إلى ~+SD~ تحتوي نحو 68%. يتغير مقياس المحورين لتسهيل قراءة المنحنى؛ قارن قيمة الانحراف لا العرض بالبكسل.';
+};
+L[73].fn=j=>{
+  let rows=D.prior.map(([b,l,h],k)=>[vs[k]+' I',b,l,h]);teachIntervals(rows,j,0,2);
+  let [b,l,h]=D.prior[j];return 'عند V₀ = '+vs[j]+' I، المتوسط البعدي '+F(b,4)+' والفاصل المركزي 95% ~['+F(l,4)+', '+F(h,4)+']~. التباين المجهول يدخل في مقياس t؛ لذلك لا يلزم أن يضيق الفاصل كلما قويت المعرفة القبلية.';
+};
+L[91].fn=j=>{
+  let a=M.rep.map(r=>r[j]),z=M.obs[j],l=Math.min(...a,z),h=Math.max(...a,z),w=(h-l)/20,b=Array.from({length:20},()=>[0,0]);
+  a.forEach(t=>{let k=Math.max(0,Math.min(19,Math.floor((t-l)/w)));b[k][t>=z?1:0]++});
+  axes(l,h,0,Math.max(...b.map(q=>q[0]+q[1]))+5,['المتوسط','الانحراف المعياري','القيمة القصوى'][j],'عدد النسخ');
+  b.forEach(([low,high],k)=>{let t=l+(k+.5)*w,dx=19;if(low)line(X(t),Y(0),X(t),Y(low),blue,dx);if(high)line(X(t),Y(low),X(t),Y(low+high),green,dx)});
+  line(X(z),49,X(z),291,red,3);txt(Math.max(110,Math.min(495,X(z))),39,'المرصود '+F(z,3),red,16);
+  let cnt=a.filter(t=>t>=z).length;return 'من '+a.length+' نسخة محاكاة، '+cnt+' بلغت القيمة المرصودة أو تجاوزتها (الأخضر). ~ppp = '+cnt+'/'+a.length+' = '+F(cnt/a.length,3)+'~. القيمة الوسطية لا تثبت صحة النموذج؛ نقارن عدة إحصاءات.';
+};
+SCENE_LINK[61][2]='توضيح';
+for(let j of [38,39,48,54,56,70,73])labels[j]=[];
+labels[91]=['أقل من المرصود','بلغ المرصود أو تجاوزه','المرصود'];
 
 document.addEventListener('keydown',e=>{if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;let k=e.key;if(k.toLowerCase()==='f')full();if(k.toLowerCase()==='r')reset();if(k.toLowerCase()==='p')play();if(k.toLowerCase()==='t')stepCode();if(['INPUT','SELECT'].includes(e.target.tagName)&&k.startsWith('Arrow'))return;if(k===' '&&['BUTTON','SELECT'].includes(e.target.tagName))return;if(['ArrowLeft','PageDown',' ','ArrowRight','PageUp'].includes(k)){e.preventDefault();go(i+(['ArrowRight','PageUp'].includes(k)?-1:1))}})
 go(Math.min(L.length-1,Math.max(0,parseInt(location.hash.slice(1)) -1||0)))
