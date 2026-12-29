@@ -1,0 +1,10 @@
+"metric","value"
+"factor_signal_RMSE",0.172138366633891
+"factor_sigma2_mean",0.155942612491979
+"factor_sigma2_true",0.16
+"VAR_exact_sigma2_mean",0.147126186935307
+"VAR_analytic_sigma2_mean",0.147226645559423
+"VAR_Gibbs_sigma2_mean",0.147080213037891
+"VAR_sigma2_true",0.16
+"VAR_Gibbs_max_abs_C_error_vs_analytic",0.00140957943021909
+"VAR_exact_max_abs_C_error_vs_analytic",0.00112252956779807
