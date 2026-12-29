@@ -77,6 +77,25 @@ header .tools{gap:9px}
 .boardGrid article .boardResult{background:#edf4fa!important;color:#102a44!important}
 .boardGrid>div>pre{margin-top:8px}
 @media(max-width:600px){.boardGrid article h2{font-size:20px!important}.boardGrid article p{font-size:15px!important}.boardFigure svg{max-height:180px}}
+#storyPage{max-width:1020px;margin:auto;font-size:clamp(17px,1.55vw,22px);line-height:1.65}
+#storyPage h2{font-size:1.38em;margin:4px 0 12px}
+#storyPage p{margin:6px 0 10px}
+.sMeta,.sFigure small{font-size:.8em;color:#496482}
+.sGrid{display:grid;grid-template-columns:46% 1fr;gap:24px;align-items:center}
+.sFigure{border-radius:16px;background:#f2f6fb;text-align:center;padding:12px;min-width:0}
+.sFigure svg{width:100%;max-height:29vh;display:block}
+.sPair,.sBar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px}
+.sPair+.sPair{border-top:1px solid #d8e1ef}
+.sPair bdi{font-weight:bold;color:#1754a1}
+.sAnswer{color:#075e55;border-inline-start:4px solid #0d897b;padding-inline:14px}
+.sBridge{font-weight:700;color:#174da0;padding-top:8px}
+.sBar{padding:12px 0}
+#storyPage details{border-top:1px solid #dce3ed;padding:8px 0;font-size:.89em}
+#storyPage summary{cursor:pointer;color:#37577e;font-weight:bold}
+#storyPage pre{padding:14px;text-align:left;white-space:pre;overflow:auto;font-size:16px}
+#lessonLabel button{font-size:14px;padding:4px 9px}
+@media(max-width:740px){.sGrid{grid-template-columns:1fr;gap:6px}.sPair{font-size:15px;padding:6px}.sFigure{padding:6px}#storyPage h2{font-size:1.22em}.sBar button{font-size:15px;padding:8px}}
+.sFigure svg{height:auto;min-height:0}
 </style><!--Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -325,7 +344,7 @@ L.unshift(...bonus);L.sort((a,b)=>a.c-b.c)
 const $=id=>document.getElementById(id),ch=c=>L.map((l,j)=>l.c===c?j:-1).filter(j=>j>=0),jump=j=>{modal.close();go(j)}
 const chapters=['الجبر الخطي','الانحدار والإحصاء','البيانات متعددة الأبعاد','الاستدلال البايزي'],chapter=c=>c<0?0:c<7?1:c<9?2:3,num=c=>(chapter(c)+1)+'.'+(c-[-14,0,6,8][chapter(c)]),nameOf=c=>allNames[c+13],start=c=>ch(c)[0]
 function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>alert('استخدم F11 لملء الشاشة'))}
-function indexList(){stopPlay();heading.textContent='دليل الدروس · 25 درسًا · '+L.length+' مشهدًا';content.innerHTML='<small>السهم الأيسر للتقدّم والأيمن للرجوع. استخدم F لملء الشاشة، و P لتشغيل التجربة، و R لإعادتها. عند تحديد منزلق تستخدم الأسهم لتغيير قيمته.</small>'+chapters.map((n,h)=>'<h2>'+n+'</h2>'+seq(25).map(k=>k-13).filter(c=>chapter(c)===h).map(c=>'<details '+(L[i].c===c?'open':'')+'><summary><bdi>'+num(c)+'</bdi>　'+nameOf(c)+'</summary>'+ch(c).map(j=>'<button aria-current="'+(i===j)+'" onclick="jump('+j+')">'+L[j].title+'</button>').join('')+'</details>').join('')).join('')+'<p>الرسوم تستخدم نتائج تشغيل R وحسابات محليّة وأمثلة تعليمية مبسّطة. ملف المثال القابل للتنزيل يضم المدخلات اللازمة. اختر المصدر لعرض الملف الكامل. اختر «ثبّت للمقارنة»، ثم غيّر القيمة واضغط «قارن الآن».</p>';modal.showModal();modal.scrollTop=0}
+function indexList(){stopPlay();heading.textContent='دليل الدروس · 25 درسًا · '+L.length+' مشهدًا';content.innerHTML='<div style="margin-bottom:10px"><button class="soft" onclick="showStory()">القسم الثاني · قصة سامر ←</button></div><small>السهم الأيسر للتقدّم والأيمن للرجوع. استخدم F لملء الشاشة، و P لتشغيل التجربة، و R لإعادتها. عند تحديد منزلق تستخدم الأسهم لتغيير قيمته.</small>'+chapters.map((n,h)=>'<h2>'+n+'</h2>'+seq(25).map(k=>k-13).filter(c=>chapter(c)===h).map(c=>'<details '+(L[i].c===c?'open':'')+'><summary><bdi>'+num(c)+'</bdi>　'+nameOf(c)+'</summary>'+ch(c).map(j=>'<button aria-current="'+(i===j)+'" onclick="jump('+j+')">'+L[j].title+'</button>').join('')+'</details>').join('')).join('')+'<p>الرسوم تستخدم نتائج تشغيل R وحسابات محليّة وأمثلة تعليمية مبسّطة. ملف المثال القابل للتنزيل يضم المدخلات اللازمة. اختر المصدر لعرض الملف الكامل. اختر «ثبّت للمقارنة»، ثم غيّر القيمة واضغط «قارن الآن».</p>';modal.showModal();modal.scrollTop=0}
 function extend(k,label,min,max,initial,fn){let l=L.find(x=>x.old===k);Object.assign(l,{label,min,max,v:initial,fn})}
 extend(3,'التحويل',1,3,1,j=>{bars(['t : x','F : x','F upper'],[.96,9/105,96/105],j-1);return ['نحوّل إحصائية t إلى ~96/(96+2²) = 0.96~. يدخل هذا العدد في بيتا الناقصة قبل حساب احتمال الذيل.','للقيمة ~F = 3~ نستخدم ~9/(9+96)~ مع معاملي بيتا ~1.5~ و~48~.','في الذيل العلوي ندخل ~96/105~ ونعكس ترتيب المعاملين. الأعمدة تعرض مدخلات الدالة لا احتمالات الاختبار.'][j-1]})
 extend(8,'المعامل',0,3,1,j=>{bars(coef,D.beta,j);return j?'عند زيادة ~X'+j+'~ وحدة، يتغيّر التنبؤ بمقدار ~'+F(D.beta[j])+'~ مع تثبيت المتغيّرين الآخرين. هذا ارتباط مشروط ولا يثبت السببية.':'الثابت ~2.032~ هو التنبؤ حين تكون قيم المتغيّرات الثلاثة صفرًا. عمود الآحاد هو ما يتيح تقديره.'})
@@ -639,10 +658,201 @@ function downloadR(withPrereqs=false){
 }
 function outputView(){stopPlay();let [k]=selectedSource();heading.textContent='مخرجات R الأصلية · الدرس '+String(k).padStart(2,'0');content.innerHTML='<p>نتائج تنفيذ الدرس كما هو، بعد تحميل الدروس السابقة. لا تتغير مع المنزلق.</p><pre dir="ltr">'+escapeHTML(originalOutputs(k))+'</pre><button onclick="downloadR(true)">تنزيل الدرس ومتطلباته ↓</button>';modal.showModal();modal.scrollTop=0;}
 function lessonNotes(){stopPlay();let k=L[i].c+14;heading.textContent='مرجع الدرس '+num(L[i].c);content.innerHTML='<div class="lessonNotes">'+LESSON_NOTES[k-1]+'</div>';modal.showModal();modal.scrollTop=0;}
+// Section 2: oral prompts, examples and links to the existing lab scenes.
+// These R snippets form one separate, reproducible classroom example.
+const classStory = [
+[41,3,'ست ساعات دراسة. كم تتوقّع علامته؟',
+'عنا علامات خمسة طلاب. سامر درس ست ساعات، وعلامته لسا ما شفناها.',
+'من ساعة لساعتين زادت العلامة 5، ومن ساعتين لثلاث زادت 11. في اتجاه صاعد، بس الزيادة مو ثابتة. ست ساعات برا المجال اللي شفناه.',
+'قُل له «اكتب توقّعك عالورقة وخبّيها. بآخر الحصة منرجع منشوف مين كان أقرب، إنت ولا الكمبيوتر». إذا قال 89 اسأله من وين جاب الـ8. إذا قال ما فينا نعرف، اسأله عن مجال معقول.',
+'كيف منختار بين توقّعين من دون ما نعرف علامة سامر؟',
+`h <- 1:5
+y <- c(49, 54, 65, 70, 81)
+print(cbind(h, y))`],
+[41,5,'أي خط بيغلط أقل؟',
+'خلّينا نبدأ من 40 ونجرب نضيف 4 أو 8 علامات لكل ساعة. الطالب الرابع جاب 70. احسب الفرق بالحالتين.',
+'عند 4 ساعات توقّعنا 56 ثم 72. الباقي هو الفعلي ناقص المتوقّع، فطلع 14 ثم −2. لما ربّعنا فروق الخمسة وجمعناها، نزل المجموع من 867 إلى 11.',
+'افتح التجربة وحرّك الميل من 4 إلى 8. خليه يشير للخط البرتقالي عند الساعة الرابعة. جرّب 10 كمان، المجموع بيطلع 243. اسأله ليش ما منجمع الفروق بإشارتها. جرّب معه +2 و−2.',
+'اخترنا 40 من عنا. فينا نخلي البيانات تختار الرقمين؟',
+`rss <- function(m) sum((y - (40 + m*h))^2)
+print(sapply(c(4, 8, 10), rss))`],
+[42,4,'وين منكتب نقطة البداية؟',
+'كل طالب إله صف. إذا كتبنا الساعات لحالها، شو بيصير بتوقّع طالب ما درس؟',
+'من دون ثابت، الساعة صفر بتعطي صفر حتماً. عمود الواحدات بيسمح ببداية مشتركة. صفّ الطالب الرابع هو [1, 4]، وضربه بالمعاملات بيعطي البداية زائد أربعة أضعاف الميل.',
+'ذكّره بضرب صف بعمود من القسم الأول. خليه يكتب صف سامر [1, 6] بإيده. الـ1 معامل للثابت، مو ساعة إضافية. بالمختبر الأصلي في 100 صف وثلاثة متغيّرات، لذلك بعد الواحدات بيصيروا أربعة أعمدة.',
+'صار عنا خمس معادلات ورقمين مجهولين. شو منعمل إذا ما في خط بيمرّ بالكل؟',
+`A <- cbind(1, h)
+print(A)
+print(crossprod(A))
+print(crossprod(A, y))`],
+[44,6,'كيف بيختار R الخط؟',
+'بدنا أصغر مجموع لمربعات الفروق. عند الحل لازم مجموع البواقي ومجموع البواقي مضروبة بالساعات يساووا صفر.',
+'منضرب بالمنقول لنحصل على معادلتين. اطرح 3 أضعاف الأولى من الثانية، بيضلّ 10 أضعاف الميل يساوي 80. الميل 8 والبداية 39.8. لذلك توقّعنا لسامر 87.8.',
+'اكتب 15 من مجموع الساعات و55 من مجموع مربعاتها. اسأله عن 319 و1037. بعد الحل عوّض بالساعة الرابعة، الناتج 71.8 والباقي −1.8. بالمثال اليدوي استخدمنا solve، وبالمصدر gauss_solve بيحلّ نفس نوع النظام. إذا سأل عن MLE، مع أخطاء طبيعية مستقلة بتباين واحد، تصغير RSS بيعطي نفس تقديرات المعاملات.',
+'صار عنا رقم دقيق بعد الفاصلة. هل هاد بيعني إننا واثقين من علامة شخص واحد؟',
+`b <- solve(crossprod(A), crossprod(A, y))
+e <- y - drop(A %*% b)
+guess <- sum(c(1, 6) * b)
+print(c(b, RSS=sum(e^2), guess=guess))`],
+[35,4,'شو الفرق بين علامة واحتمال؟',
+'لنقرّب الفكرة، افترض مؤقتاً إن العلامات موزعة طبيعياً بمتوسط 85 وانحراف معياري 5. كم نسبة اللي بيتجاوزوا 80؟',
+'الـ80 أقل من المتوسط بانحراف معياري واحد. المساحة عاليسار نحو 15.9%، فالمساحة عاليمين نحو 84.1%. هاد مثال افتراضي لفهم المساحة، مو احتمال محسوب لسامر.',
+'بالمشهد حرّك z إلى −1. اسأله إذا اللي شايفه عاليسار هو المطلوب. بعدين اعكس السؤال «لو عطيتك المساحة، كيف بتجيب الحد؟». هي وظيفة q مقابل p. إذا حب يعرف طريقة الحساب، ارجع للمشهدين 36 و39.',
+'بدنا نترك 2.5% بكل طرف. قديش لازم تكون المساحة لحد الطرف اليمين؟',
+`z <- (80 - 85) / 5
+print(pnorm(z, lower.tail=FALSE))
+print(qt(0.975, df=3))`],
+[49,6,'مجال للميل ولا لعلامة سامر؟',
+'بقي بالنص 95%، يعني الطرف الأعلى عند 97.5%. قدّرنا رقمين من خمس علامات. بقيت 3 درجات حرية. منفترض أخطاء طبيعية مستقلة بتباين ثابت وعلاقة خطيّة.',
+'فاصل الثقة للميل من 6.09 إلى 9.91 علامة لكل ساعة. فاصل التنبؤ لشخص جديد عند ست ساعات من 79.05 إلى 96.55 علامة. التاني بيحسب كمان اختلاف الأشخاص حول الخط.',
+'احسب معه 10.8 ÷ 3 = 3.6 ثم جذر (3.6 ÷ 10) = 0.6، وهو الخطأ المعياري للميل. الهامش 3.182 × 0.6. الصفر خارج الفاصل فنرفض فرضية الميل الصفري باختبار ثنائي عند 5% وفق الفروض. هاد ارتباط، ما بيثبت سببيّة. بالمشهد 49 في 96 درجة حرية لأن البيانات هناك 100 والمعاملات 4.',
+'طيب خلينا نفتح الورقة. إذا العلامة طلعت برا المجال، شو أول شي لازم نفحصه؟',
+`fit5 <- lm(y ~ h)
+print(confint(fit5)["h", ])
+print(predict(fit5, data.frame(h=6),
+              interval="prediction"))`],
+[45,3,'وصلت علامة سامر. جاهزين؟',
+'توقّع الخط 87.8. رجّع الورقة وشوف شو كتبت. مين كان أقرب؟',
+'سامر جاب 60. خطأ التنبؤ يساوي 60 − 87.8 = −27.8. الخط بالغ بالتوقّع. هاي مشاهدة جديدة، ما دخلت بتقدير الخط.',
+'اسكت شوي قبل الكشف. اسأله «الإشارة السالبة معناها غلطنا بالحساب، ولا معناها توقّعنا أكتر من اللازم؟». حالة واحدة خارج الفاصل بتستحق فحص، وما بتكفي لوحدها للحكم على النموذج.',
+'إذا دخلنا علامة سامر بالتدريب، بيضلّ تقدير الساعة 8؟',
+`actual <- 60
+print(actual - guess)`],
+[53,5,'هل طالب واحد بيغيّر الخط؟',
+'ضيف سامر كصف سادس وأعد الحساب. توقّع قبل الكشف إذا الخط رح يصير أشدّ ميلاً أو أهدأ.',
+'الميل نزل من 8 إلى 4.03. التقدير الجديد لسامر 73.24 والباقي −13.24. هالمرة الخط شاف علامته، فالباقي الجديد ما بيقيس جودة التوقّع الأول.',
+'افتح المشهد 53. هونيك مثال مستقل، حرّك النقطة البعيدة إلى 20 ثم إلى 5. موقعها الأفقي ثابت لكن تأثيرها تغيّر. راجع صحة التسجيل وظروف الامتحان قبل ما تفكر بالحذف. بالمشهد 57 شوف كيف Cook بيجمع الرافعة وحجم الباقي المعياري.',
+'إذا طالبين درسوا نفس عدد الساعات، شو معلومة ممكن تفرّق بينهم قبل الامتحان؟',
+`d <- data.frame(hours=1:6, score=c(y, actual))
+m1 <- lm(score ~ hours, data=d)
+print(coef(m1))
+print(c(fitted(m1)[6], resid(m1)[6]))`],
+[58,5,'هل العلامة السابقة بتفيدنا؟',
+'لقينا علامات امتحان سابق للستة، وسامر كان جايب 35. منقارن نموذج الساعات مع نموذج بيضيف العلامة السابقة على نفس الصفوف.',
+'مجموع المربعات نزل من 378.82 إلى 7.39. حتى مع كلفة المعامل الإضافي، المعياران بيفضّلوا النموذج الموسّع هون. اخترنا المتغيّر بعد ما شفنا النتيجة، فلازم نختبره على طلاب جدد.',
+'خلّيه يقارن 60.35 بعد التدريب على الستة مع 72.10 إذا درّبنا على أول خمسة فقط. حتى التاني مو اختبار مستقل بالكامل لأننا اخترنا الفكرة بعد كشف العلامة. بالمشهد 58 حجم العيّنة 100، جرّب تحسّن 3. AIC يقبل وBIC يرفض لأن كلفة الإضافة 2 مقابل 4.61. بالقصة حجم العينة 6 فقط.',
+'المدير هلا غيّر طلبه. ما عاد بدّه العلامة، بدّه يعرف مين رح يجيب 80 أو أكتر.',
+`d$previous <- c(50, 52, 60, 56, 65, 35)
+m2 <- lm(score ~ hours + previous, data=d)
+crit <- function(m) {
+  n <- nobs(m)
+  k <- length(coef(m))
+  n*log(deviance(m)/n) + c(AIC=2, BIC=log(n))*k
+}
+print(rbind(crit(m1), crit(m2)))
+print(fitted(m2)[6])
+print(predict(update(m2, data=d[1:5, ]), d[6, ]))`],
+[65,4,'هل من المعقول نحكي عن احتمال 130%؟',
+'إذا صار الجواب نعم أو لا، بدنا رقم بين صفر وواحد. شو منعمل بناتج خطّي ممكن يكون أي رقم؟',
+'التحويل اللوجستي بيحوّل الصفر إلى 50%، و1 إلى 73.1% تقريباً. هاد مثال للتحويل فقط. ما درّبنا نموذج نجاح على ستة طلاب.',
+'حرّك η من صفر إلى 1. اسأله شو بيتغيّر لو الدقة مختلفة بين القياسات (WLS)، أو أخطاء الامتحانات مترابطة زمنياً (GLS)، أو الطلاب موزعين على مدارس إلها بدايات مختلفة (نموذج مختلط). المشهد 62 بيعرض الحالات الأربع، و66 بيشرح تحديث الأوزان.',
+'أستاذ قديم عنده خبرة من دورات سابقة. وين منحطّ هالمعلومة؟',
+`print(as.integer(d$score >= 80))
+eta <- c(-1, 0, 1)
+print(1 / (1 + exp(-eta)))`],
+[70,4,'لخبرة الأستاذ نفس وزن القياس الجديد؟',
+'بمثال مستقل، الأستاذ بيقدّر فرق العلامات بـ2 والقياس الجديد بـ5. إذا كانت الدقة متساوية، وين بيقع التقدير الجديد؟',
+'عند تساوي الدقتين منوصل إلى 3.5. إذا رفعنا دقة الخبرة من 4 إلى 12 وثبّتنا دقة القياس عند 4، بيصير التقدير 2.75. كل ما زادت الدقة زاد الوزن.',
+'وضّح إننا عم نستخدم مثال المشهد 70 بتباين معلوم. دقة كل تقدير هي مقلوب تباينه. بالمشهد 72 نفس منطق الجمع بصير بمصفوفات، والكود الأصلي بيحدّث كمان تباين الخطأ. لا تفسّر فاصل الثقة السابق كأنه فاصل بايزي.',
+'رجع المدير وسألنا «إذا درست ست ساعات بتضمنلي 80؟». شو بترد بجملتين؟',
+`p <- c(4, 12)
+print((2*p + 5*4) / (p + 4))`],
+[47,3,'شو منقول لسامر؟',
+'أعطِ جوابك بثلاث شغلات. شو توقّعنا؟ وين أخطأنا؟ وشو بدنا نعرف قبل ما نعيد التجربة؟',
+'«توقّعنا حوالي 88 من خمس حالات، وطلعنا أعلى من علامتك بحوالي 28. ما فينا نضمن 80 من عدد الساعات لحاله. المرة الجاية منسجّل المستوى السابق ومنختبر التوقّع على طلاب جدد».',
+'اختبار أخير «إذا قلنا إن كل ساعة بتزيد علامتك 8 أكيد، وين الغلط؟». الجواب إن الميل وصف لعلاقة ضمن عيّنة صغيرة، مو وعد لفرد ولا دليل سببي. إذا قدر يشرح الفرق بين 87.8 و73.24 بكلامه، صار يميّز التنبؤ عن الملاءمة.',
+'جرّب تغيّر علامة سامر إلى 88 وأعد الحساب. توقّع أولاً شو رح يصير بالميل.',
+`trial <- d
+trial$score[6] <- 88
+print(coef(lm(score ~ hours, data=trial)))`]
+];
+let storyStep=0,storyShown=false,storyActive=false;
+const inStory=()=>!!$('storyPage');
+function storyGraph(n,show){
+ const x=t=>40+t*66,y=a=>218-(a-30)*2.7;
+ const label=(a,b,t,c='#526982')=>'<text x="'+a+'" y="'+b+'" fill="'+c+'" font-size="15" text-anchor="middle">'+t+'</text>';
+ const ln=(a,b,c,d,color,w=1,dash='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+ let g='';
+ for(let v of [40,60,80,100])g+=ln(40,y(v),452,y(v),'#d6e2ef')+label(20,y(v)+5,v);
+ const fit=(a,b,c,limit=6)=>ln(x(0),y(a),x(limit),y(a+b*limit),c,3);
+ if(n===1)g+=fit(40,4,'#bf5018',5)+(show?fit(40,8,'#00766c',5):'');
+ if(n>=4||n===3&&show)g+=fit(39.8,8,'#195cc5');
+ if(n===7&&show)g+=fit(49.06666667,4.02857143,'#bf5018');
+ [49,54,65,70,81,n>6||n===6&&show?60:null].forEach((v,j)=>{
+  let a=x(j+1),b=y(v??87.8),c=j===5?'#bb4710':'#007267';
+  g+=label(a,236,j+1);
+  if(j===5&&v!==null)g+=ln(a,y(87.8),a,b,c,2,'4 4');
+  if(v!==null)g+='<circle cx="'+a+'" cy="'+b+'" r="6" fill="'+c+'" stroke="white" stroke-width="2"/>';
+  g+=label(a,b+(j===5&&v!==null?22:-12),v??(n>=4||n===3&&show?'87.8':'?'),c);
+ });
+ return '<svg role="img" aria-label="العلامات مقابل ساعات الدراسة" viewBox="0 0 478 248" dir="ltr">'+g+'</svg><small>الأفقي ساعات الدراسة · العمودي العلامة</small>'+ (n===7&&show?'<br><small>الأزرق قبل إضافة سامر · البرتقالي بعده</small>':n===1?'<br><small>البرتقالي ميل 4'+(show?' · الأخضر ميل 8':'')+'</small>':'');
+}
+function storyVisual(n,show){
+ if([0,1,6,7].includes(n))return storyGraph(n,show);
+ const row=(l,r)=>'<div class="sPair"><span>'+l+'</span><bdi dir="ltr">'+r+'</bdi></div>';
+ const ask=(t)=>show?t:'؟';
+ switch(n){
+ case 2:return row('الساعات','1, 2, 3, 4, 5')+row('الصف الرابع',ask('[1, 4]'))+row('صفّ سامر',ask('[1, 6]'))+row('التوقّع',ask('1 × b₀ + 6 × b₁'));
+ case 3:return row('المعادلة الأولى','5b₀ + 15b₁ = 319')+row('المعادلة الثانية','15b₀ + 55b₁ = 1037')+row('بعد الحذف',ask('10b₁ = 80'))+row('عند 6 ساعات',ask('39.8 + 8 × 6 = 87.8'));
+ case 4:return row('المتوسط','85')+row('الحد','80')+row('الموقع المعياري',ask('(80 − 85) / 5 = −1'))+row('المساحة يميناً',ask('1 − 0.1587 ≈ 84.1%'));
+ case 5:return row('الميل','8 ± 3.182 × 0.6')+row('ثقة 95% للميل',ask('[6.09, 9.91]'))+row('توقّع سامر','87.8')+row('تنبؤ 95% للفرد',ask('[79.05, 96.55]'));
+ case 8:return row('الساعات','1, 2, 3, 4, 5, 6')+row('العلامة السابقة','50, 52, 60, 56, 65, 35')+row('تغيّر AIC',ask('28.87 → 7.25'))+row('تغيّر BIC',ask('28.46 → 6.63'));
+ case 9:return row('هل بلغ 80؟','0, 0, 0, 0, 1, 0')+[-1,0,1].map(a=>row('η = '+a,ask((100/(1+Math.exp(-a))).toFixed(1)+'%'))).join('');
+ case 10:return row('الخبرة السابقة','2')+row('قياس جديد','5')+row('دقّتان متساويتان',ask('(2 + 5) / 2 = 3.5'))+row('نزيد دقة الخبرة',ask('(2 × 12 + 5 × 4) / 16 = 2.75'));
+ default:return row('قبل كشف العلامة','87.8')+row('العلامة الحقيقية','60')+row('بعد ضمّ سامر للتدريب','73.24')+row('أي رقم نحاسب عليه التوقّع؟',ask('87.8'));
+ }
+}
+function storyR(){
+ const r=classStory.map((a,j)=>'# '+(j+1)+' — '+a[2]+'\n'+a[7]).join('\n\n');
+ const url=URL.createObjectURL(new Blob([r+'\n'],{type:'text/plain;charset=utf-8'}));
+ const el=document.createElement('a');el.href=url;el.download='Samer.R';el.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function storyLab(){
+ storyActive=true;
+ jump(classStory[storyStep][0]-1);
+ const value=[4,4,4,1,-1,1,1,20,3,0,4,81][storyStep];
+ if(v!==value)change(value);
+}
+function storyReturn(){
+ if(storyActive&&chapter(L[i].c)===1){
+   lessonLabel.innerHTML+=' <button class="soft" onclick="showStory(storyStep,storyShown)">عودة للقصة</button>';
+ }else storyActive=false;
+}
+function showStory(n=0,show=false){
+ stopPlay();closeTools();
+ storyStep=n;storyShown=show;
+ const [scene,minutes,q,p,a,note,transition,r]=classStory[n],last=n===classStory.length-1;
+ heading.innerHTML='قصة سامر · '+(n+1)+' من '+classStory.length+'　<bdi>'+num(L[scene-1].c)+'</bdi>';
+ const labLabel=['تجربة الساعات','حرّك الميل','مصفوفة التصميم','الحلّ الغاوسي','مساحة الاحتمال','فاصل الثقة','تفكيك التنبؤ','أثر نقطة','تجربة العقوبة','التحويل اللوجستي','وزن الخبرة','التحسّن عن المتوسط'][n];
+ content.innerHTML=`<div id="storyPage">
+ <div class="sMeta">القسم الثاني · ${minutes} د · مثال صفّي افتراضي</div>
+ <h2>${q}</h2><div class="sGrid"><div class="sFigure">${storyVisual(n,show)}</div>
+ <div><p>${p}</p>${show?'<div class="sAnswer">'+a+'</div>':''}</div></div>
+ ${show?'<p class="sBridge">'+transition+'</p>':''}
+ <div class="sBar"><button onclick="showStory(storyStep-1)" ${n?'':'disabled'}>→ السابق</button>
+ <button class="action" id="sAction" onclick="${!show?'showStory(storyStep,true)':last?'showStory()':'showStory(storyStep+1)'}">${!show?(n===6?'اكشف العلامة':'اكشف الجواب'):last?'إعادة القصة':'تابع القصة ←'}</button></div>
+ <details><summary>ملاحظات المدرّس</summary><p>${note}</p><p><strong>${last?'تمرين':'انتقل بالسؤال التالي'}</strong>　${transition}</p>
+ <p>المشهد ${scene} · ${L[scene-1].title}. ${[0,1].includes(n)?'نفس العلامات الخمس.':'المشهد الأصلي يشرح الفكرة ببيانات مختلفة.'}</p>
+ <button onclick="storyLab()">افتح ${labLabel} ←</button></details>
+ <details><summary>كود القصة بلغة R</summary><small>شغّل المقاطع بالترتيب. هذا مثال إضافي مستقل عن ملفات الدروس الأصلية.</small>
+ <pre dir="ltr">${escapeHTML(r)}</pre><button onclick="storyR()">تنزيل القصة كاملة · Samer.R</button></details>
+ </div>`;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;$('sAction').focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{
+ if(!modal.open||!inStory()||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(['ArrowLeft','PageDown','ArrowRight','PageUp'].includes(e.key)){
+  e.preventDefault();
+  if(e.key==='ArrowLeft'||e.key==='PageDown')$('sAction').click();
+  else if(storyShown||storyStep)showStory(storyShown?storyStep:storyStep-1);
+ }
+});
+
 function lessonFlow(){
  stopPlay();let k=L[i].c+14,a=TEACH_PLANS[k-1],numLesson=num(L[i].c);
  heading.textContent='مسار التدريس · '+numLesson;
- content.innerHTML='<div class="teacherFlow"><div class="flowGoal"><span>الهدف من الدرس</span><strong>'+escapeHTML(a[0])+'</strong></div><section><span class="flowTag">1 · ابدأ بالمشكلة</span><h2>'+escapeHTML(a[1])+'</h2><p>اسأل الطالب قبل أن تعرض القاعدة أو الكود. اترك له فرصة ليقترح طريقته.</p></section><section><span class="flowTag">2 · جرّب بصريًا</span><p>'+escapeHTML(a[2])+'</p><button class="action" onclick="modal.close()">ارجع للتجربة ←</button><button onclick="sceneChallenge()">سؤال المشهد الحالي</button></section><section><span class="flowTag">3 · نبني الكود الحقيقي</span><p>نربط الفكرة بالمقطع الأصلي في lesson.R، ثم نقرأ المدخلات والحلقات والإسناد والقيم الوسيطة خطوة بخطوة. لا نكتب تابعًا مختلفًا للشرح.</p><button onclick="modal.close();requestAnimationFrame(board)">شرح مكبّر للكود</button></section><section><span class="flowTag">4 · تحقق من الفهم</span><h2>'+escapeHTML(a[3])+'</h2><details><summary>أظهر الجواب بعد المحاولة</summary><p>'+escapeHTML(a[4])+'</p></details></section><div class="row"><button onclick="lessonNotes()">المرجع السابق (اختياري)</button><button onclick="outputView()">مخرجات تشغيل R</button></div></div>';
+ content.innerHTML='<div class="teacherFlow">'+(chapter(L[i].c)===1?'<button class="soft" onclick="showStory()">قصة سامر · عرض القسم الثاني من البداية</button>':'')+'<div class="flowGoal"><span>الهدف من الدرس</span><strong>'+escapeHTML(a[0])+'</strong></div><section><span class="flowTag">1 · ابدأ بالمشكلة</span><h2>'+escapeHTML(a[1])+'</h2><p>اسأل الطالب قبل أن تعرض القاعدة أو الكود. اترك له فرصة ليقترح طريقته.</p></section><section><span class="flowTag">2 · جرّب بصريًا</span><p>'+escapeHTML(a[2])+'</p><button class="action" onclick="modal.close()">ارجع للتجربة ←</button><button onclick="sceneChallenge()">سؤال المشهد الحالي</button></section><section><span class="flowTag">3 · نبني الكود الحقيقي</span><p>نربط الفكرة بالمقطع الأصلي في lesson.R، ثم نقرأ المدخلات والحلقات والإسناد والقيم الوسيطة خطوة بخطوة. لا نكتب تابعًا مختلفًا للشرح.</p><button onclick="modal.close();requestAnimationFrame(board)">شرح مكبّر للكود</button></section><section><span class="flowTag">4 · تحقق من الفهم</span><h2>'+escapeHTML(a[3])+'</h2><details><summary>أظهر الجواب بعد المحاولة</summary><p>'+escapeHTML(a[4])+'</p></details></section><div class="row"><button onclick="lessonNotes()">المرجع السابق (اختياري)</button><button onclick="outputView()">مخرجات تشغيل R</button></div></div>';
  if(!modal.open)modal.showModal();modal.scrollTop=0;
 }
 function sceneChallenge(){
@@ -665,7 +875,7 @@ heading.textContent=l.title;content.innerHTML='<div class="comparison">'+card(a,
 function plot(live=false){let l=L[i];draw.classList.toggle('live',live);let d=drawAt(v);draw.innerHTML=d.svg;caption.innerHTML=d.info;legend.innerHTML=legendFor();if($('out'))$('out').textContent=shortValue(v);if($('cueBtn'))$('cueBtn').textContent=v===cues[i][0]?'رجوع للمثال':cues[i][1];counter.textContent=(l.max-l.min)/l.step<=12&&!choices[i]?(stateKey(v)+1)+' / '+(stateKey(l.max)+1):'';codePanel(!live)}
 function closeTools(){let q=$('toolsMenu');if(q)q.open=false;}
 function go(j){if(j<0||j>=L.length)return;stopPlay();saved=null;original=false;stepAt=-1;i=j;let l=L[i],c=l.c,a=ch(c),k=a.indexOf(i);v=l.v;pin.textContent='ثبّت للمقارنة';pin.classList.remove('soft')
-breadcrumb.innerHTML=chapters[chapter(c)]+'　/　الدرس '+(c+14)+' من 25';progress.style.width=((i+1)*100/L.length)+'%';lessonLabel.innerHTML='<bdi>'+num(c)+'</bdi>　'+nameOf(c);titleText.textContent=l.title;introText.textContent=SCENE_QUESTION[i];chart.textContent=l.chart
+breadcrumb.innerHTML=chapters[chapter(c)]+'　/　الدرس '+(c+14)+' من 25';progress.style.width=((i+1)*100/L.length)+'%';lessonLabel.innerHTML='<bdi>'+num(c)+'</bdi>　'+nameOf(c);storyReturn();titleText.textContent=l.title;introText.textContent=SCENE_QUESTION[i];chart.textContent=l.chart
 let input=choices[i]?'<select id="sl" onchange="change(+this.value)">'+choices[i].map((str,t)=>'<option value="'+(l.min+t)+'">'+str+'</option>').join('')+'</select>':'<input id="sl" type="range" min="'+l.min+'" max="'+l.max+'" step="'+l.step+'" oninput="change(+this.value)"><output id="out" dir="auto" for="sl"></output>'
 controls.innerHTML='<div class="ctrl"><label for="sl">'+(choices[i]?'الحالة':l.label)+'</label>'+input+'<button onclick="advance(-1)" aria-label="إنقاص">−</button><button onclick="advance(1)" aria-label="زيادة">＋</button></div><div class="row" style="margin-top:7px"><button id="play" class="action" onclick="play()">▶ تشغيل</button>'+(cues[i]?'<button id="cueBtn" class="soft" onclick="cue()"></button>':'')+'<small dir="ltr" id="counter"></small></div>'
 $('sl').value=v;dots.innerHTML=a.map((m,t)=>'<button title="'+L[m].title+'" aria-label="'+L[m].title+'" class="'+(t<k?'done':'')+'" aria-current="'+(t===k)+'" onclick="go('+m+')"></button>').join('')
@@ -854,5 +1064,7 @@ for(let j of [38,39,48,54,56,70,73])labels[j]=[];
 labels[91]=['أقل من المرصود','بلغ المرصود أو تجاوزه','المرصود'];
 
 document.addEventListener('keydown',e=>{if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;let k=e.key;if(k.toLowerCase()==='f')full();if(k.toLowerCase()==='r')reset();if(k.toLowerCase()==='p')play();if(k.toLowerCase()==='t')stepCode();if(['INPUT','SELECT'].includes(e.target.tagName)&&k.startsWith('Arrow'))return;if(k===' '&&['BUTTON','SELECT'].includes(e.target.tagName))return;if(['ArrowLeft','PageDown',' ','ArrowRight','PageUp'].includes(k)){e.preventDefault();go(i+(['ArrowRight','PageUp'].includes(k)?-1:1))}})
-go(Math.min(L.length-1,Math.max(0,parseInt(location.hash.slice(1)) -1||0)))
+const storyRequested=location.hash==='#story2';
+go(storyRequested?40:Math.min(L.length-1,Math.max(0,parseInt(location.hash.slice(1)) -1||0)));
+if(storyRequested)showStory();
 </script></html>
